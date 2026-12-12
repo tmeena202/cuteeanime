@@ -1,0 +1,333 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELED
+  PAST_DUE
+  EXPIRED
+}
+
+enum PaymentProvider {
+  STRIPE
+  RAZORPAY
+  MANUAL
+}
+
+enum AnimeType {
+  TV
+  MOVIE
+  OVA
+  ONA
+  SPECIAL
+  MANGA
+  ONE_SHOT
+  NOVEL
+}
+
+enum MediaKind {
+  ANIME
+  MANGA
+  MANHWA
+  MANHUA
+  DONGHUA
+  MOVIE
+}
+
+enum AnimeStatus {
+  AIRING
+  COMPLETED
+  UPCOMING
+}
+
+enum WatchStatus {
+  WATCHING
+  PLAN_TO_WATCH
+  COMPLETED
+  ON_HOLD
+  DROPPED
+}
+
+model User {
+  id             String        @id @default(cuid())
+  username       String        @unique
+  email          String        @unique
+  passwordHash   String
+  avatarUrl      String?
+  bio            String?
+  role           Role          @default(USER)
+  countryCode    String?
+  preferredTheme String        @default("paper")
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  sessions     Session[]
+  subscription Subscription?
+  bookmarks    Bookmark[]
+  ratings      Rating[]
+  reviews      Review[]
+  reviewVotes  ReviewVote[]
+  episodeComments EpisodeComment[]
+  submissions  Submission[]
+  customLists  CustomList[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Subscription {
+  id                     String             @id @default(cuid())
+  userId                 String             @unique
+  status                 SubscriptionStatus @default(ACTIVE)
+  provider               PaymentProvider
+  providerCustomerId     String?
+  providerSubscriptionId String?
+  planName               String             @default("supporter")
+  currency               String             @default("USD")
+  currentPeriodEnd       DateTime?
+  createdAt              DateTime           @default(now())
+  updatedAt              DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Anime {
+  id            String      @id @default(cuid())
+  malId         Int?        @unique
+  slug          String      @unique
+  title         String
+  titleEnglish  String?
+  titleJapanese String?
+  synopsis      String
+  editorialNote String?
+  watchOrderNote String?
+  pacingNote    String?
+  coverImage    String
+  bannerImage   String?
+  logoUrl       String?
+  featuredImages Json?
+  type            AnimeType   @default(TV)
+  mediaKind       MediaKind   @default(ANIME)
+  countryOfOrigin String      @default("JP")
+  status          AnimeStatus @default(COMPLETED)
+  episodes        Int?
+  chapters        Int?
+  volumes         Int?
+  duration        Int?
+  source        String?
+  trailerUrl    String?
+  releaseYear   Int?
+  season        String?
+  studio        String?
+  ratingAvg     Float       @default(0)
+  ratingCount   Int         @default(0)
+  aniListScore  Int?
+  rankScore     Float       @default(0)
+  popularity    Int         @default(0)
+  reviewCount   Int         @default(0)
+  bookmarkCount Int         @default(0)
+  featured      Boolean     @default(false)
+  characters    Json?
+  staff         Json?
+  relations     Json?
+  tags          Json?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  genres    AnimeGenre[]
+  bookmarks Bookmark[]
+  ratings   Rating[]
+  reviews   Review[]
+  episodeList Episode[]
+  listItems CustomListItem[]
+
+  @@index([slug])
+  @@index([title])
+  @@index([releaseYear])
+  @@index([ratingAvg])
+  @@index([rankScore])
+  @@index([popularity])
+  @@index([mediaKind, rankScore])
+}
+
+model Genre {
+  id     String       @id @default(cuid())
+  name   String       @unique
+  slug   String       @unique
+  animes AnimeGenre[]
+}
+
+model AnimeGenre {
+  animeId String
+  genreId String
+
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([animeId, genreId])
+}
+
+model Bookmark {
+  id              String      @id @default(cuid())
+  userId          String
+  animeId         String
+  status          WatchStatus @default(PLAN_TO_WATCH)
+  episodesWatched Int         @default(0)
+  chaptersRead    Int         @default(0)
+  volumesRead     Int         @default(0)
+  rewatchCount    Int         @default(0)
+  finishedAt      DateTime?
+  notes           String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+  @@index([userId, status])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  animeId   String
+  score     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, animeId])
+  @@index([animeId])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  userId       String
+  animeId      String
+  rating       Int
+  title        String
+  content      String
+  hasSpoilers  Boolean  @default(false)
+  helpfulCount Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  votes ReviewVote[]
+
+  @@unique([userId, animeId])
+  @@index([animeId, createdAt])
+}
+
+model ReviewVote {
+  id        String   @id @default(cuid())
+  userId    String
+  reviewId  String
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  review Review @relation(fields: [reviewId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, reviewId])
+}
+
+model Episode {
+  id        String   @id @default(cuid())
+  animeId   String
+  number    Int
+  title     String
+  synopsis  String?
+  thumbnail String?
+  airDate   DateTime?
+  status    String   @default("AIRED")
+  createdAt DateTime @default(now())
+
+  anime    Anime            @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  comments EpisodeComment[]
+
+  @@unique([animeId, number])
+  @@index([animeId, number])
+}
+
+model EpisodeComment {
+  id          String   @id @default(cuid())
+  episodeId   String
+  userId      String
+  content     String
+  hasSpoilers Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([episodeId, createdAt])
+}
+
+model Submission {
+  id              String   @id @default(cuid())
+  userId          String
+  title           String
+  mediaKind       String   @default("ANIME")
+  countryOfOrigin String   @default("JP")
+  sourceUrl       String?
+  notes           String?
+  status          String   @default("PENDING")
+  createdAt       DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, createdAt])
+}
+
+model CustomList {
+  id          String   @id @default(cuid())
+  userId      String
+  title       String
+  slug        String
+  description String?
+  isPublic    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items CustomListItem[]
+
+  @@unique([userId, slug])
+}
+
+model CustomListItem {
+  id      String  @id @default(cuid())
+  listId  String
+  animeId String
+  note    String?
+  order   Int     @default(0)
+
+  list  CustomList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  anime Anime      @relation(fields: [animeId], references: [id], onDelete: Cascade)
+
+  @@unique([listId, animeId])
+}
