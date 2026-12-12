@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { connection } from "next/server";
-import { Bookmark, Crown, Search, Shield } from "lucide-react";
+import { Bookmark, Crown, Search, Shield, UserRound } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth";
 import { ThemeToggle } from "./ThemeToggle";
 import { MobileNav } from "./MobileNav";
@@ -53,9 +53,13 @@ async function HeaderUserNav() {
 
       <Link
         href="/account"
+        aria-label={`Account: @${user.username}`}
         className="inline-flex items-center gap-1.5 border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink hover:border-ink"
       >
-        <span>@{user.username}</span>
+        <UserRound className="h-3.5 w-3.5 sm:hidden" aria-hidden />
+        <span className="hidden max-w-[10rem] truncate sm:inline">
+          @{user.username}
+        </span>
         {user.isSubscriber && (
           <Crown className="h-3 w-3 text-accent" aria-label="Supporter" />
         )}
@@ -67,16 +71,16 @@ async function HeaderUserNav() {
 export function Header() {
   return (
     <header className="relative border-b border-hairline bg-paper">
-      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-3.5 sm:px-8">
-        <div className="flex items-center gap-3">
+      <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-2 px-4 py-3.5 sm:gap-4 sm:px-8">
+        <div className="flex min-w-0 items-center gap-2 sm:gap-3">
           <SidebarToggleButton />
-          <Link href="/" className="group flex items-baseline gap-1.5">
-            <span className="font-serif text-2xl font-semibold tracking-tight text-ink">
+          <Link href="/" className="group flex min-w-0 items-baseline gap-1.5">
+            <span className="truncate font-serif text-xl font-semibold tracking-tight text-ink sm:text-2xl">
               cuteeanime
             </span>
-            <span className="h-1.5 w-1.5 bg-accent" aria-hidden="true" />
+            <span className="h-1.5 w-1.5 shrink-0 bg-accent" aria-hidden="true" />
           </Link>
-          <div className="ml-3">
+          <div className="ml-3 hidden md:block">
             <HeaderBrowseMenu />
           </div>
         </div>
@@ -93,7 +97,7 @@ export function Header() {
           </div>
         </form>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-2.5">
           <MobileNav />
           <ThemeToggle />
           <Suspense

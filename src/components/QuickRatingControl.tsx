@@ -3,19 +3,18 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Star } from "lucide-react";
+import { Minus, Plus, Star } from "lucide-react";
 
-function getScoreBadgeClass(score: number): string {
-  if (score >= 9.5) return "bg-emerald-900 text-white border-emerald-950";
-  if (score >= 9.0) return "bg-emerald-800 text-white border-emerald-900";
-  if (score >= 8.5) return "bg-emerald-700 text-white border-emerald-800";
-  if (score >= 8.0) return "bg-emerald-600 text-white border-emerald-700";
-  if (score >= 7.5) return "bg-emerald-500 text-white border-emerald-600";
-  if (score >= 7.0) return "bg-lime-600 text-white border-lime-700";
-  if (score >= 6.0) return "bg-amber-600 text-white border-amber-700";
-  if (score >= 5.0) return "bg-orange-600 text-white border-orange-700";
-  if (score > 0) return "bg-red-700 text-white border-red-800";
-  return "bg-surface text-muted border-hairline";
+const SCORES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+
+function getTierLabel(score: number): string {
+  if (score >= 9) return "Masterpiece";
+  if (score >= 8) return "Great";
+  if (score >= 7) return "Good";
+  if (score >= 6) return "Fine";
+  if (score >= 5) return "Average";
+  if (score > 0) return "Weak";
+  return "Not rated";
 }
 
 export function QuickRatingControl({
@@ -30,104 +29,159 @@ export function QuickRatingControl({
   initialRatingAvg: number;
 }) {
   const router = useRouter();
-  const [draftScore, setDraftScore] = useState<number>(initialUserScore ?? 8.0);
+  const [draftScore, setDraftScore] = useState<number | null>(initialUserScore);
   const [savedScore, setSavedScore] = useState<number | null>(initialUserScore);
   const [ratingAvg, setRatingAvg] = useState<number>(initialRatingAvg);
+  const [hoverScore, setHoverScore] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  async function handleRate(e: React.FormEvent) {
-    e.preventDefault();
+  async function saveScore(score: number) {
     if (!isLoggedIn) return;
+    const rounded = Math.round(score * 10) / 10;
+    setDraftScore(rounded);
     setSaving(true);
+    setError(null);
     try {
       const res = await fetch("/api/ratings", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ animeId, score: draftScore }),
+        body: JSON.stringify({ animeId, score: rounded }),
       });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error("Failed");
       const data = await res.json();
       setSavedScore(data.score);
       setRatingAvg(data.ratingAvg);
       router.refresh();
+    } catch {
+      setError("Could not save rating");
     } finally {
       setSaving(false);
     }
   }
 
+  function nudge(delta: number) {
+    const base = draftScore ?? 8;
+    const next = Math.min(10, Math.max(1, Math.round((base + delta) * 10) / 10));
+    setDraftScore(next);
+  }
+
+  const displayScore = hoverScore ?? draftScore;
+  const hasUnsavedChange = draftScore !== null && draftScore !== savedScore;
+
   return (
-    <div className="border border-hairline bg-elevated p-4 space-y-3">
-      <div className="flex items-center justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
-          Community Score
-        </span>
-        <span
-          className={`inline-flex items-center gap-1 border px-2 py-0.5 font-mono text-xs font-semibold ${getScoreBadgeClass(
-            ratingAvg
-          )}`}
-        >
-          <Star className="h-3 w-3 fill-current" />
-          {ratingAvg > 0 ? `${ratingAvg.toFixed(1)} / 10` : "Unrated"}
-        </span>
+    <section
+      aria-labelledby="rating-heading"
+      className="flex flex-col gap-4 rounded-lg bg-surface p-4"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-1">
+          <h3
+            id="rating-heading"
+            className="font-mono text-[11px] uppercase tracking-wider text-muted"
+          >
+            Your rating
+          </h3>
+          <p className="flex items-baseline gap-2">
+            <span className="font-serif text-3xl font-semibold tabular-nums leading-none text-ink">
+              {displayScore !== null ? displayScore.toFixed(1) : "—"}
+            </span>
+            <span className="text-xs text-muted">
+              {getTierLabel(displayScore ?? 0)}
+            </span>
+          </p>
+        </div>
+        <div className="flex flex-col items-end gap-1">
+          <span className="font-mono text-[11px] uppercase tracking-wider text-muted">
+            Community
+          </span>
+          <span className="inline-flex items-center gap-1 rounded-md bg-rating px-2 py-1 font-mono text-xs font-semibold text-rating-ink">
+            <Star className="h-3 w-3 fill-current" aria-hidden />
+            {ratingAvg > 0 ? ratingAvg.toFixed(1) : "—"}
+          </span>
+        </div>
       </div>
 
       {isLoggedIn ? (
-        <form onSubmit={handleRate} className="space-y-2.5">
-          <div className="flex items-center justify-between text-xs">
-            <span className="text-muted">
-              Your Rating {savedScore !== null ? `(Saved: ${savedScore.toFixed(1)})` : ""}
-            </span>
-            <span
-              className={`border px-1.5 py-0.5 font-mono text-xs font-semibold ${getScoreBadgeClass(
-                draftScore
-              )}`}
-            >
-              {draftScore.toFixed(1)}
-            </span>
+        <>
+          <div
+            role="radiogroup"
+            aria-label="Rate from 1 to 10"
+            className="grid grid-cols-5 gap-1.5 sm:grid-cols-10"
+            onMouseLeave={() => setHoverScore(null)}
+          >
+            {SCORES.map((score) => {
+              const active = (displayScore ?? 0) >= score;
+              const isCurrent = Math.floor(savedScore ?? 0) === score;
+              return (
+                <button
+                  key={score}
+                  type="button"
+                  role="radio"
+                  aria-checked={isCurrent}
+                  aria-label={`${score} — ${getTierLabel(score)}`}
+                  disabled={saving}
+                  onMouseEnter={() => setHoverScore(score)}
+                  onFocus={() => setHoverScore(score)}
+                  onBlur={() => setHoverScore(null)}
+                  onClick={() => saveScore(score)}
+                  className={`flex h-10 items-center justify-center rounded-md font-mono text-sm font-semibold tabular-nums transition-colors disabled:opacity-60 ${
+                    active
+                      ? "bg-rating text-rating-ink"
+                      : "bg-elevated text-muted hover:text-ink"
+                  }`}
+                >
+                  {score}
+                </button>
+              );
+            })}
           </div>
-
-          <input
-            type="range"
-            min={1}
-            max={10}
-            step={0.1}
-            value={draftScore}
-            onChange={(e) => setDraftScore(Number(e.target.value))}
-            className="w-full accent-accent"
-          />
 
           <div className="flex items-center gap-2">
-            <input
-              type="number"
-              min={1}
-              max={10}
-              step={0.1}
-              value={draftScore}
-              onChange={(e) => {
-                const v = Number(e.target.value);
-                if (!Number.isNaN(v)) {
-                  setDraftScore(Math.min(10, Math.max(1, v)));
-                }
-              }}
-              className="w-20 border border-hairline bg-paper px-2.5 py-1.5 font-mono text-xs text-ink focus:border-ink focus:outline-none"
-            />
-            <button
-              type="submit"
-              disabled={saving}
-              className="flex-1 bg-accent px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover disabled:opacity-50"
-            >
-              {saving ? "Saving..." : savedScore !== null ? "Update Rating" : "Save Rating"}
-            </button>
+            <span className="text-xs text-muted">Fine tune</span>
+            <div className="ml-auto flex items-center gap-1">
+              <button
+                type="button"
+                onClick={() => nudge(-0.1)}
+                disabled={saving}
+                aria-label="Decrease by 0.1"
+                className="flex h-9 w-9 items-center justify-center rounded-md bg-elevated text-ink transition-colors hover:bg-hairline disabled:opacity-50"
+              >
+                <Minus className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => nudge(0.1)}
+                disabled={saving}
+                aria-label="Increase by 0.1"
+                className="flex h-9 w-9 items-center justify-center rounded-md bg-elevated text-ink transition-colors hover:bg-hairline disabled:opacity-50"
+              >
+                <Plus className="h-4 w-4" aria-hidden />
+              </button>
+              <button
+                type="button"
+                onClick={() => draftScore !== null && saveScore(draftScore)}
+                disabled={saving || !hasUnsavedChange}
+                className="h-9 rounded-md bg-accent px-3 text-xs font-semibold text-accent-ink transition-colors hover:bg-accent-hover disabled:bg-elevated disabled:text-muted"
+              >
+                {saving ? "Saving" : hasUnsavedChange ? "Save" : "Saved"}
+              </button>
+            </div>
           </div>
-        </form>
+          {error && (
+            <p role="alert" className="text-xs text-accent">
+              {error}
+            </p>
+          )}
+        </>
       ) : (
-        <p className="text-xs text-muted">
-          <Link href="/login" className="font-medium text-accent underline">
-            Sign in
-          </Link>{" "}
-          to rate this title.
-        </p>
+        <Link
+          href="/login"
+          className="flex h-10 items-center justify-center rounded-md bg-elevated text-sm font-medium text-ink transition-colors hover:bg-hairline"
+        >
+          Sign in to rate
+        </Link>
       )}
-    </div>
+    </section>
   );
 }

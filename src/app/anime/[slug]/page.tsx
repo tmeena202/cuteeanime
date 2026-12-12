@@ -354,7 +354,7 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
         totalUnits={isReadingMedia ? anime.chapters : anime.episodes}
         isReadingMedia={isReadingMedia}
         actionControls={
-          <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+          <div className="grid gap-3 lg:grid-cols-2 [&>*:last-child]:lg:col-span-2">
             <QuickRatingControl
               animeId={anime.id}
               isLoggedIn={Boolean(user)}
@@ -388,14 +388,14 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
                 }))}
               />
             ) : (
-              <div className="border border-hairline bg-elevated p-4 text-xs text-muted">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-surface p-4 text-sm text-muted">
+                <span>Save this title to your custom lists.</span>
                 <Link
                   href="/login"
-                  className="font-semibold text-accent underline"
+                  className="font-medium text-accent hover:underline"
                 >
                   Sign in
-                </Link>{" "}
-                to add this title to a custom list.
+                </Link>
               </div>
             )}
           </div>
