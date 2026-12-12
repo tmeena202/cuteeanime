@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "postinstall": "prisma generate --config prisma7.config.ts",
     "seed": "tsx prisma/seed.ts",
     "import:anilist": "tsx scripts/import-anilist.ts",
     "import:anime": "tsx scripts/import-anilist.ts --type=ANIME --pages=2000 --start=1",
