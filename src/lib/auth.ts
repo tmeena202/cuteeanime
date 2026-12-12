@@ -72,12 +72,21 @@ export async function createSession(userId: string) {
 
   const cookieStore = await cookies();
   cookieStore.set(SESSION_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
+    ...sessionCookieAttributes(),
     expires: expiresAt,
   });
+}
+
+// The v0 preview embeds the dev server in a cross-site iframe, where browsers
+// only accept cookies marked SameSite=None; Secure.
+function sessionCookieAttributes() {
+  const isProduction = process.env.NODE_ENV === "production";
+  return {
+    httpOnly: true,
+    sameSite: isProduction ? ("lax" as const) : ("none" as const),
+    secure: true,
+    path: "/",
+  };
 }
 
 export async function deleteSession() {
@@ -86,5 +95,8 @@ export async function deleteSession() {
   if (token) {
     await prisma.session.deleteMany({ where: { token } });
   }
-  cookieStore.delete(SESSION_COOKIE_NAME);
+  cookieStore.set(SESSION_COOKIE_NAME, "", {
+    ...sessionCookieAttributes(),
+    expires: new Date(0),
+  });
 }
