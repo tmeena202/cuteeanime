@@ -331,6 +331,9 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
         title={displayTitle}
         originalTitle={anime.title}
         japaneseTitle={anime.titleJapanese}
+        synopsis={anime.synopsis}
+        studio={anime.studio}
+        relations={relations}
         coverImage={anime.coverImage}
         bannerImage={anime.bannerImage}
         type={anime.type}
@@ -351,7 +354,7 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
         totalUnits={isReadingMedia ? anime.chapters : anime.episodes}
         isReadingMedia={isReadingMedia}
         actionControls={
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             <QuickRatingControl
               animeId={anime.id}
               isLoggedIn={Boolean(user)}
@@ -400,47 +403,9 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
       />
 
       <div className="mx-auto max-w-[1440px] px-4 sm:px-8">
-        {/* Personal Progress Bar */}
-        {(anime.episodes || bookmark) && (
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 border border-[var(--border)] bg-[var(--surface-soft)] px-4 py-3">
-            <div className="flex items-center gap-3">
-              <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--muted)]">
-                Your Progress
-              </span>
-              <span className="text-sm font-semibold tabular-nums text-[var(--ink)]">
-                {bookmark?.episodesWatched ?? 0}
-                {anime.episodes ? ` / ${anime.episodes} ep` : " ep watched"}
-              </span>
-              {anime.episodes ? (
-                <span className="text-xs tabular-nums text-[var(--muted)]">
-                  ·{" "}
-                  {Math.min(
-                    100,
-                    Math.round(
-                      ((bookmark?.episodesWatched ?? 0) / anime.episodes) * 100,
-                    ),
-                  )}
-                  %
-                </span>
-              ) : null}
-            </div>
-            {anime.episodes ? (
-              <div className="h-1.5 w-full max-w-xs overflow-hidden bg-[var(--border)]">
-                <div
-                  className="h-full bg-[var(--accent)] transition-all duration-300"
-                  style={{
-                    width: `${Math.min(100, Math.round(((bookmark?.episodesWatched ?? 0) / anime.episodes) * 100))}%`,
-                  }}
-                />
-              </div>
-            ) : null}
-          </div>
-        )}
-
-        {/* Detail tabs + Sticky Infobox Sidebar */}
-        <div className="grid gap-8 pb-16 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
-          <div className="min-w-0">
+        <div className="pb-16">
             <AnimeDetailTabs
+              unitLabel={isReadingMedia ? "Chapters" : "Episodes"}
               counts={{
                 episodes: Math.max(episodeCount, anime.episodes ?? 0),
                 cast: characters.length,
@@ -465,143 +430,6 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
                     comments: [],
                   }))}
                 />
-              }
-              story={
-                <div className="space-y-8">
-                  {anime.editorialNote && (
-                    <div className="border-l-2 border-accent bg-surface p-4">
-                      <p className="font-mono text-[10px] uppercase tracking-widest text-accent">
-                        cuteeanime Editorial Note
-                      </p>
-                      <p className="mt-1 font-serif text-base italic text-ink">
-                        {anime.editorialNote}
-                      </p>
-                    </div>
-                  )}
-
-                  {(anime.watchOrderNote || anime.pacingNote) && (
-                    <div className="grid grid-cols-1 gap-4 border border-hairline bg-elevated p-4 sm:grid-cols-2">
-                      {anime.watchOrderNote && (
-                        <div>
-                          <p className="font-mono text-[10px] uppercase tracking-widest text-accent">
-                            Where to Start & Watch Order
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-ink">
-                            {anime.watchOrderNote}
-                          </p>
-                        </div>
-                      )}
-                      {anime.pacingNote && (
-                        <div>
-                          <p className="font-mono text-[10px] uppercase tracking-widest text-muted">
-                            Pacing & Filler Guide
-                          </p>
-                          <p className="mt-1 text-xs leading-relaxed text-ink">
-                            {anime.pacingNote}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  <dl className="grid grid-cols-2 gap-px overflow-hidden border border-hairline bg-hairline sm:grid-cols-3">
-                    {[
-                      ["Format", anime.type],
-                      ["Status", anime.status],
-                      [
-                        "Episodes",
-                        anime.episodes ? String(anime.episodes) : "TBA",
-                      ],
-                      ["Studio", anime.studio || "Unknown"],
-                      ["Source", anime.source || "Unknown"],
-                      [
-                        "Year",
-                        anime.season
-                          ? `${anime.season} ${anime.releaseYear || ""}`
-                          : String(anime.releaseYear || "Unknown"),
-                      ],
-                    ].map(([label, value]) => (
-                      <div key={label} className="bg-elevated p-3">
-                        <dt className="font-mono text-[10px] uppercase tracking-wider text-muted">
-                          {label}
-                        </dt>
-                        <dd className="mt-1 text-sm font-medium text-ink">
-                          {value}
-                        </dd>
-                      </div>
-                    ))}
-                  </dl>
-
-                  <section>
-                    <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
-                      Synopsis
-                    </h2>
-                    <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-ink">
-                      {anime.synopsis}
-                    </p>
-                  </section>
-
-                  <AnimeRatingMatrix
-                    compact
-                    ratingAvg={anime.ratingAvg}
-                    aniListScore={anime.aniListScore}
-                    buckets={ratingGroups.map((g) => ({
-                      score: g.score,
-                      count: g._count.score,
-                    }))}
-                  />
-
-                  {tags.length > 0 && (
-                    <section>
-                      <h2 className="font-mono text-xs uppercase tracking-widest text-muted">
-                        Themes & Tags
-                      </h2>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {tags.map((t) => (
-                          <span
-                            key={t.name}
-                            className="border border-hairline bg-surface px-2 py-0.5 font-mono text-[11px] text-muted"
-                          >
-                            {t.name}
-                          </span>
-                        ))}
-                      </div>
-                    </section>
-                  )}
-
-                  {youtubeEmbedUrl && (
-                    <section
-                      id="trailer"
-                      className="border-t border-hairline pt-6"
-                    >
-                      <h2 className="mb-3 font-serif text-2xl font-semibold text-ink">
-                        Official Trailer
-                      </h2>
-                      <div className="aspect-video w-full overflow-hidden border border-hairline bg-surface">
-                        <iframe
-                          src={youtubeEmbedUrl}
-                          title={`${displayTitle} Trailer`}
-                          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                          allowFullScreen
-                          className="h-full w-full"
-                        />
-                      </div>
-                    </section>
-                  )}
-
-                  {similarAnimes.length > 0 && (
-                    <section className="border-t border-hairline pt-6">
-                      <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">
-                        Similar Anime
-                      </h2>
-                      <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                        {similarAnimes.map((sim) => (
-                          <AnimeCard key={sim.id} anime={sim} />
-                        ))}
-                      </div>
-                    </section>
-                  )}
-                </div>
               }
               cast={
                 <div className="space-y-8">
@@ -773,89 +601,18 @@ async function AnimeDetailContent({ params }: AnimeDetailPageProps) {
                 </div>
               }
             />
-          </div>
-
-          <aside className="space-y-6 lg:sticky lg:top-20">
-            <div className="border border-hairline bg-elevated p-5">
-              <h2 className="mb-4 border-b border-hairline pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                Series Details
+          {similarAnimes.length > 0 && (
+            <section className="mt-12 flex flex-col gap-4 border-t border-hairline pt-8">
+              <h2 className="font-serif text-2xl font-semibold text-ink">
+                More like this
               </h2>
-              <dl className="space-y-2.5 text-xs">
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted">Format</dt>
-                  <dd className="font-mono font-medium text-ink">
-                    {anime.type}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted">
-                    {isReadingMedia ? "Chapters" : "Episodes"}
-                  </dt>
-                  <dd className="font-mono font-medium text-ink">
-                    {isReadingMedia
-                      ? (anime.chapters ?? "—")
-                      : (anime.episodes ?? "—")}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted">Status</dt>
-                  <dd className="font-mono font-medium text-ink">
-                    {anime.status ? anime.status.replace(/_/g, " ") : "—"}
-                  </dd>
-                </div>
-                {(anime.season || anime.releaseYear) && (
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted">Season</dt>
-                    <dd className="font-mono font-medium text-ink">
-                      {[anime.season, anime.releaseYear]
-                        .filter(Boolean)
-                        .join(" ")}
-                    </dd>
-                  </div>
-                )}
-                {anime.studio && (
-                  <div className="flex items-center justify-between gap-2">
-                    <dt className="text-muted">Studio</dt>
-                    <dd className="truncate font-mono font-medium text-ink">
-                      {anime.studio}
-                    </dd>
-                  </div>
-                )}
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted">Community Score</dt>
-                  <dd className="font-mono font-semibold text-ink">
-                    {anime.ratingAvg > 0
-                      ? `${anime.ratingAvg.toFixed(1)} / 10`
-                      : "Unrated"}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-muted">Bookmarks</dt>
-                  <dd className="font-mono font-medium text-ink">
-                    {anime.bookmarkCount.toLocaleString()}
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            {tags.length > 0 && (
-              <div className="border border-hairline bg-elevated p-5">
-                <h2 className="mb-3 border-b border-hairline pb-2 font-mono text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">
-                  Tags
-                </h2>
-                <div className="flex flex-wrap gap-1.5">
-                  {tags.slice(0, 12).map((tag) => (
-                    <span
-                      key={tag.name}
-                      className="border border-hairline bg-surface px-2 py-0.5 font-mono text-[11px] text-ink"
-                    >
-                      {tag.name}
-                    </span>
-                  ))}
-                </div>
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                {similarAnimes.map((sim) => (
+                  <AnimeCard key={sim.id} anime={sim} />
+                ))}
               </div>
-            )}
-          </aside>
+            </section>
+          )}
         </div>
       </div>
     </div>
