@@ -61,15 +61,15 @@ async function ProfileContent({ params }: ProfilePageProps) {
   );
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 space-y-10">
+    <div className="mx-auto max-w-[1440px] space-y-10 px-4 py-10 sm:px-8">
       {/* Header */}
       <div className="border-b border-hairline pb-6">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
+          <h1 className="font-serif text-3xl font-bold text-ink sm:text-4xl">
             @{profileUser.username}
           </h1>
           {isSupporter && (
-            <span className="inline-flex items-center gap-1 border border-accent px-2 py-0.5 font-mono text-[11px] uppercase text-accent">
+            <span className="inline-flex items-center gap-1 rounded-full border border-accent/40 bg-accent/10 px-2.5 py-0.5 font-mono text-[11px] uppercase text-accent">
               <Crown className="h-3 w-3" />
               Supporter
             </span>
@@ -91,27 +91,27 @@ async function ProfileContent({ params }: ProfilePageProps) {
 
       {/* Stats Strip */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="border border-hairline bg-elevated p-4">
+        <div className="rounded-2xl bg-surface/40 p-5">
           <p className="font-mono text-[11px] uppercase text-muted">Bookmarked</p>
-          <p className="mt-1 font-serif text-2xl font-semibold text-ink">
+          <p className="mt-1 font-serif text-2xl font-bold text-ink">
             {totalBookmarked}
           </p>
         </div>
-        <div className="border border-hairline bg-elevated p-4">
+        <div className="rounded-2xl bg-surface/40 p-5">
           <p className="font-mono text-[11px] uppercase text-muted">Completed</p>
-          <p className="mt-1 font-serif text-2xl font-semibold text-ink">
+          <p className="mt-1 font-serif text-2xl font-bold text-ink">
             {completedCount}
           </p>
         </div>
-        <div className="border border-hairline bg-elevated p-4">
+        <div className="rounded-2xl bg-surface/40 p-5">
           <p className="font-mono text-[11px] uppercase text-muted">Episodes</p>
-          <p className="mt-1 font-serif text-2xl font-semibold text-ink">
+          <p className="mt-1 font-serif text-2xl font-bold text-ink">
             {totalEpisodes}
           </p>
         </div>
-        <div className="border border-hairline bg-elevated p-4">
+        <div className="rounded-2xl bg-surface/40 p-5">
           <p className="font-mono text-[11px] uppercase text-muted">Reviews</p>
-          <p className="mt-1 font-serif text-2xl font-semibold text-ink">
+          <p className="mt-1 font-serif text-2xl font-bold text-ink">
             {profileUser.reviews.length}
           </p>
         </div>
@@ -123,17 +123,17 @@ async function ProfileContent({ params }: ProfilePageProps) {
           <h2 className="mb-4 font-serif text-2xl font-semibold text-ink">
             Curated Lists
           </h2>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             {profileUser.customLists.map((list) => (
               <Link
                 key={list.id}
                 href={`/lists/${list.id}`}
-                className="border border-hairline bg-elevated p-4 transition-colors hover:border-ink"
+                className="group border-t border-hairline pt-4 transition-colors hover:border-accent"
               >
                 <p className="font-mono text-[11px] text-muted">
                   {list._count.items} titles
                 </p>
-                <h3 className="mt-1 font-serif text-lg font-semibold text-ink">
+                <h3 className="mt-1 font-serif text-lg font-semibold text-ink transition-colors group-hover:text-accent">
                   {list.title}
                 </h3>
                 {list.description && (
@@ -153,15 +153,15 @@ async function ProfileContent({ params }: ProfilePageProps) {
           Published Reviews ({profileUser.reviews.length})
         </h2>
         {profileUser.reviews.length === 0 ? (
-          <p className="border border-hairline bg-surface p-6 text-sm text-muted">
+          <p className="rounded-2xl bg-surface/40 p-6 text-sm text-muted">
             No reviews published yet.
           </p>
         ) : (
-          <div className="space-y-4">
+          <div className="divide-y divide-hairline">
             {profileUser.reviews.map((review) => (
               <article
                 key={review.id}
-                className="border border-hairline bg-elevated p-5"
+                className="py-5"
               >
                 <div className="flex items-center justify-between font-mono text-xs text-muted">
                   <Link

@@ -3,11 +3,15 @@ import { Suspense } from "react";
 import { connection } from "next/server";
 import { ArrowRight, BookOpen, Crown, Star, ThumbsUp } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+import { getCachedHomeData } from "@/lib/anime";
 import { getCurrentUser } from "@/lib/auth";
 import { AnimeCard } from "@/components/AnimeCard";
 import { AdSlot } from "@/components/AdSlot";
 import { ContinueWatchingStrip } from "@/components/ContinueWatchingStrip";
 import { FeaturedShowcase } from "@/components/FeaturedShowcase";
+import { TopPeriodSection } from "@/components/TopPeriodSection";
+import { AiringNowSection } from "@/components/AiringNowSection";
+import { RecentlyAddedSection } from "@/components/RecentlyAddedSection";
 
 async function HomeAdBanner({ isSubscriber }: { isSubscriber?: boolean }) {
   return (
@@ -18,24 +22,34 @@ async function HomeAdBanner({ isSubscriber }: { isSubscriber?: boolean }) {
 async function HomeContent() {
   await connection();
   const user = await getCurrentUser();
+  const currentYear = new Date().getFullYear();
 
   const [
     watchingItems,
-    featuredAnimes,
-    topAnime,
-    airingAnime,
-    hiddenGems,
-    newlyAdded,
-    curatedLists,
-    genres,
-    helpfulReviews,
+    {
+      featuredList,
+      topAnime,
+      monthlyAnime,
+      yearlyAnime,
+      airingAnime,
+      airingManga,
+      airingMovies,
+      airingAll,
+      hiddenGems,
+      newlyAdded,
+      newlyAddedManga,
+      newlyAddedMovies,
+      newlyAddedAll,
+      curatedLists,
+      genres,
+      helpfulReviews,
+    },
   ] = await Promise.all([
     user
       ? prisma.bookmark.findMany({
           where: {
             userId: user.id,
             status: "WATCHING",
-            anime: { mediaKind: { in: ["ANIME", "DONGHUA"] } },
           },
           take: 4,
           orderBy: { updatedAt: "desc" },
@@ -45,6 +59,7 @@ async function HomeContent() {
                 slug: true,
                 title: true,
                 titleEnglish: true,
+                coverImage: true,
                 episodes: true,
                 chapters: true,
                 mediaKind: true,
@@ -53,77 +68,8 @@ async function HomeContent() {
           },
         })
       : Promise.resolve([]),
-    prisma.anime.findMany({
-      where: {
-        featured: true,
-        mediaKind: { in: ["ANIME", "DONGHUA"] },
-      },
-      take: 5,
-      orderBy: { ratingAvg: "desc" },
-      include: { genres: { include: { genre: true } } },
-    }),
-    prisma.anime.findMany({
-      where: { mediaKind: { in: ["ANIME", "DONGHUA"] } },
-      take: 10,
-      orderBy: [{ popularity: "desc" }, { rankScore: "desc" }],
-      include: { genres: { include: { genre: true } } },
-    }),
-    prisma.anime.findMany({
-      where: {
-        status: "AIRING",
-        mediaKind: { in: ["ANIME", "DONGHUA"] },
-      },
-      take: 5,
-      orderBy: { ratingAvg: "desc" },
-      include: { genres: { include: { genre: true } } },
-    }),
-    prisma.anime.findMany({
-      where: {
-        mediaKind: { in: ["ANIME", "DONGHUA"] },
-        ratingAvg: { gte: 7.5 },
-        popularity: { lt: 5000 },
-      },
-      take: 10,
-      orderBy: [{ rankScore: "desc" }, { popularity: "asc" }],
-      include: { genres: { include: { genre: true } } },
-    }),
-    prisma.anime.findMany({
-      where: { mediaKind: { in: ["ANIME", "DONGHUA"] } },
-      take: 10,
-      orderBy: { createdAt: "desc" },
-      include: { genres: { include: { genre: true } } },
-    }),
-    prisma.customList.findMany({
-      where: { isPublic: true },
-      take: 3,
-      orderBy: { updatedAt: "desc" },
-      include: {
-        user: { select: { username: true } },
-        _count: { select: { items: true } },
-      },
-    }),
-    prisma.genre.findMany({
-      take: 14,
-      orderBy: { name: "asc" },
-    }),
-    prisma.review.findMany({
-      where: { anime: { mediaKind: { in: ["ANIME", "DONGHUA"] } } },
-      take: 4,
-      orderBy: [{ helpfulCount: "desc" }, { createdAt: "desc" }],
-      include: {
-        user: {
-          select: {
-            username: true,
-            subscription: { select: { status: true } },
-          },
-        },
-        anime: { select: { slug: true, title: true, titleEnglish: true } },
-      },
-    }),
+    getCachedHomeData(currentYear),
   ]);
-
-  const featuredList =
-    featuredAnimes.length > 0 ? featuredAnimes : topAnime.slice(0, 5);
 
   return (
     <div>
@@ -134,62 +80,27 @@ async function HomeContent() {
         {/* Logged-in Continue Watching / Reading Strip */}
         <ContinueWatchingStrip initialItems={watchingItems} />
 
-        {/* Purpose-led discovery */}
-        <section className="mb-12">
-          <div className="mb-5 flex items-baseline justify-between border-b border-hairline pb-3">
-            <h2 className="font-serif text-2xl font-semibold text-ink">
-              Trending this week
-            </h2>
-            <Link
-              href="/anime"
-              className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-accent hover:underline"
-            >
-              <span>View all anime</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-            {topAnime.map((anime) => (
-              <AnimeCard
-                key={anime.id}
-                anime={anime}
-                isLoggedIn={Boolean(user)}
-              />
-            ))}
-          </div>
-        </section>
+        {/* Top Weekly / Monthly / Yearly Dropdown Showcase */}
+        <TopPeriodSection
+          weekly={topAnime}
+          monthly={monthlyAnime.length >= 5 ? monthlyAnime : topAnime}
+          yearly={yearlyAnime.length >= 5 ? yearlyAnime : topAnime}
+          isLoggedIn={Boolean(user)}
+        />
 
         {/* AdSense Slot (Hidden for Subscribers) */}
         <div className="my-8">
           <HomeAdBanner isSubscriber={user?.isSubscriber} />
         </div>
 
-        {/* Currently Airing */}
-        {airingAnime.length > 0 && (
-          <section className="mb-12">
-            <div className="mb-5 flex items-baseline justify-between border-b border-hairline pb-3">
-              <h2 className="font-serif text-2xl font-semibold text-ink">
-                Airing now
-              </h2>
-              <Link
-                href="/seasonal"
-                className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-accent hover:underline"
-              >
-                <span>Seasonal hub</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {airingAnime.map((anime) => (
-                <AnimeCard
-                  key={anime.id}
-                  anime={anime}
-                  isLoggedIn={Boolean(user)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+        {/* Currently Airing / Ongoing Dropdown Showcase */}
+        <AiringNowSection
+          anime={airingAnime}
+          manga={airingManga}
+          movies={airingMovies}
+          all={airingAll}
+          isLoggedIn={Boolean(user)}
+        />
 
         {hiddenGems.length > 0 && (
           <section className="mb-12">
@@ -222,31 +133,13 @@ async function HomeContent() {
           </section>
         )}
 
-        {newlyAdded.length > 0 && (
-          <section className="mb-12">
-            <div className="mb-5 flex items-baseline justify-between border-b border-hairline pb-3">
-              <h2 className="font-serif text-2xl font-semibold text-ink">
-                Recently added
-              </h2>
-              <Link
-                href="/anime?sort=newest"
-                className="inline-flex items-center gap-1 text-xs font-medium uppercase tracking-wider text-accent hover:underline"
-              >
-                <span>View newest</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-              {newlyAdded.map((anime) => (
-                <AnimeCard
-                  key={anime.id}
-                  anime={anime}
-                  isLoggedIn={Boolean(user)}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+        <RecentlyAddedSection
+          anime={newlyAdded}
+          manga={newlyAddedManga}
+          movies={newlyAddedMovies}
+          all={newlyAddedAll}
+          isLoggedIn={Boolean(user)}
+        />
 
         {/* Genre Strip */}
         {genres.length > 0 && (
@@ -267,7 +160,7 @@ async function HomeContent() {
                 <Link
                   key={g.id}
                   href={`/genre/${g.slug}`}
-                  className="border border-hairline bg-elevated px-3 py-1.5 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-surface"
+                  className="rounded-full border border-hairline bg-elevated px-3.5 py-1.5 text-xs font-medium text-ink transition-all hover:border-accent hover:bg-accent/10 hover:text-accent"
                 >
                   {g.name}
                 </Link>
@@ -291,17 +184,17 @@ async function HomeContent() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {curatedLists.map((list) => (
                 <Link
                   key={list.id}
                   href={`/lists/${list.id}`}
-                  className="border border-hairline bg-elevated p-5 transition-colors hover:border-ink"
+                  className="group border-t border-hairline pt-4 transition-colors hover:border-accent"
                 >
                   <p className="font-mono text-[11px] text-muted">
                     @{list.user.username} · {list._count.items} titles
                   </p>
-                  <h3 className="mt-1.5 font-serif text-lg font-semibold text-ink">
+                  <h3 className="mt-1.5 font-serif text-lg font-semibold text-ink transition-colors group-hover:text-accent">
                     {list.title}
                   </h3>
                   {list.description && (
@@ -333,19 +226,19 @@ async function HomeContent() {
           </div>
 
           {helpfulReviews.length === 0 ? (
-            <p className="border border-hairline bg-surface p-6 text-sm text-muted">
+            <p className="border-t border-hairline py-6 text-sm text-muted">
               No reviews yet. Pick any anime above and write the first editorial
               review!
             </p>
           ) : (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <div className="grid grid-cols-1 gap-x-10 divide-y divide-hairline md:grid-cols-2 md:divide-y-0">
               {helpfulReviews.map((review) => {
                 const isSupporter =
                   review.user.subscription?.status === "ACTIVE";
                 return (
                   <article
                     key={review.id}
-                    className="flex flex-col justify-between border border-hairline bg-elevated p-5"
+                    className="flex flex-col justify-between border-hairline py-5 md:border-b"
                   >
                     <div>
                       <div className="flex items-center justify-between gap-2 font-mono text-xs text-muted">
@@ -378,7 +271,7 @@ async function HomeContent() {
                         >
                           @{review.user.username}
                           {isSupporter && (
-                            <span className="inline-flex items-center gap-0.5 border border-accent px-1.5 py-0.5 font-mono text-[10px] uppercase text-accent">
+                            <span className="inline-flex items-center gap-0.5 rounded-full border border-accent px-2 py-0.5 font-mono text-[10px] uppercase text-accent">
                               <Crown className="h-2.5 w-2.5" />
                               Supporter
                             </span>

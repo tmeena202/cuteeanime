@@ -189,7 +189,7 @@ export function ReviewSection({
                 e.target.value as "helpful" | "newest" | "rating",
               )
             }
-            className="border border-hairline bg-elevated px-3 py-1.5 font-mono text-xs text-ink focus:border-ink focus:outline-none"
+            className="rounded-lg border border-hairline bg-elevated px-3 py-1.5 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           >
             <option value="helpful">Sort: Most Helpful</option>
             <option value="newest">Sort: Newest</option>
@@ -202,7 +202,7 @@ export function ReviewSection({
       {isLoggedIn ? (
         <form
           onSubmit={handleSubmit}
-          className="mb-8 border border-hairline bg-surface p-5 space-y-4"
+          className="mb-8 space-y-4 rounded-xl border border-hairline bg-surface p-5"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-serif text-lg font-semibold text-ink">
@@ -213,7 +213,7 @@ export function ReviewSection({
               <select
                 value={rating}
                 onChange={(e) => setRating(Number(e.target.value))}
-                className="border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-ink"
+                className="rounded-lg border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-ink"
               >
                 {[10, 9, 8, 7, 6, 5, 4, 3, 2, 1].map((n) => (
                   <option key={n} value={n}>
@@ -232,7 +232,7 @@ export function ReviewSection({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="Headline for your review..."
-            className="w-full border border-hairline bg-elevated px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            className="w-full rounded-lg border border-hairline bg-elevated px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
 
           <textarea
@@ -242,7 +242,7 @@ export function ReviewSection({
             value={content}
             onChange={(e) => setContent(e.target.value)}
             placeholder="Share your honest thoughts on pacing, animation, themes..."
-            className="w-full border border-hairline bg-elevated px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
+            className="w-full rounded-lg border border-hairline bg-elevated px-3 py-2 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -259,7 +259,7 @@ export function ReviewSection({
             <button
               type="submit"
               disabled={submitting}
-              className="bg-accent px-5 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover disabled:opacity-50"
+              className="rounded-lg bg-accent px-5 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover disabled:opacity-50"
             >
               {submitting
                 ? "Publishing..."
@@ -272,7 +272,7 @@ export function ReviewSection({
           {feedback && <p className="text-xs text-muted">{feedback}</p>}
         </form>
       ) : (
-        <div className="mb-8 border border-hairline bg-surface p-5 text-sm text-muted">
+        <div className="mb-8 rounded-xl border border-hairline bg-surface p-5 text-sm text-muted">
           <Link href="/login" className="font-semibold text-accent underline">
             Sign in
           </Link>{" "}
@@ -294,9 +294,9 @@ export function ReviewSection({
             return (
               <article
                 key={review.id}
-                className={`border p-5 ${
+                className={`rounded-xl border p-5 ${
                   review.user.isSubscriber
-                    ? "border-accent bg-elevated"
+                    ? "border-accent/60 bg-elevated"
                     : "border-hairline bg-elevated"
                 }`}
               >
@@ -309,7 +309,7 @@ export function ReviewSection({
                       @{review.user.username}
                     </Link>
                     {review.user.isSubscriber && (
-                      <span className="inline-flex items-center gap-1 border border-accent px-1.5 py-0.5 font-mono text-[10px] uppercase text-accent">
+                      <span className="inline-flex items-center gap-1 rounded-full border border-accent px-2 py-0.5 font-mono text-[10px] uppercase text-accent">
                         <Crown className="h-2.5 w-2.5" />
                         Supporter
                       </span>
@@ -325,7 +325,7 @@ export function ReviewSection({
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-ink">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-surface px-2.5 py-0.5 font-mono text-xs font-semibold text-ink">
                     <Star className="h-3.5 w-3.5 fill-accent text-accent" />
                     {review.rating}/10
                   </span>
@@ -336,7 +336,7 @@ export function ReviewSection({
                 </h4>
 
                 {hidden ? (
-                  <div className="mt-3 border border-hairline bg-surface p-3">
+                  <div className="mt-3 rounded-lg border border-hairline bg-surface p-3.5">
                     <p className="text-xs text-muted">
                       This review is marked as containing spoilers.
                     </p>
@@ -382,9 +382,9 @@ export function ReviewSection({
                     type="button"
                     disabled={votingId === review.id}
                     onClick={() => handleVote(review.id)}
-                    className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] transition-colors ${
+                    className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 font-mono text-[11px] transition-colors ${
                       review.hasVoted
-                        ? "border-accent bg-surface text-accent"
+                        ? "border-accent bg-accent/10 text-accent"
                         : "border-hairline bg-paper text-muted hover:border-ink hover:text-ink"
                     }`}
                   >
@@ -402,7 +402,7 @@ export function ReviewSection({
           type="button"
           disabled={loadingMore}
           onClick={handleLoadMore}
-          className="mt-5 w-full border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink disabled:opacity-50"
+          className="mt-5 w-full rounded-lg border border-hairline bg-elevated px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink disabled:opacity-50"
         >
           {loadingMore ? "Loading reviews..." : "Load more reviews"}
         </button>

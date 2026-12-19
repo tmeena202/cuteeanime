@@ -26,7 +26,7 @@ export function ThemeToggle() {
       type="button"
       onClick={toggle}
       aria-label={dark ? "Switch to light paper theme" : "Switch to dark ink theme"}
-      className="inline-flex h-8 w-8 items-center justify-center border border-hairline bg-elevated text-ink transition-colors hover:border-ink"
+      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-hairline bg-elevated/80 text-ink transition-all hover:border-accent hover:text-accent"
     >
       {mounted ? (
         dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />

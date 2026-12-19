@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { cookies } from "next/headers";
 import crypto from "crypto";
 import { prisma } from "@/lib/prisma";
@@ -17,7 +18,7 @@ export interface SessionUser {
   subscriptionPlan: string | null;
 }
 
-export async function getCurrentUser(): Promise<SessionUser | null> {
+export const getCurrentUser = cache(async (): Promise<SessionUser | null> => {
   const cookieStore = await cookies();
   const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
   if (!token) return null;
@@ -56,7 +57,7 @@ export async function getCurrentUser(): Promise<SessionUser | null> {
     isSubscriber,
     subscriptionPlan: isSubscriber ? sub?.planName ?? "supporter" : null,
   };
-}
+});
 
 export async function createSession(userId: string) {
   const token = crypto.randomBytes(32).toString("hex");

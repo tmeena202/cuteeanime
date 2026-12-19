@@ -77,26 +77,29 @@ async function MoviesContent({ searchParams }: MoviesPageProps) {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
       <div className="border-b border-hairline pb-6">
-        <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+          Feature Films
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
           {style === "2d" ? "2D Movies" : style === "3d" ? "3D Movies" : "Movies & Cinema"}
         </h1>
         <p className="mt-1 text-sm text-muted">
-          {totalCount} feature films in your database.
+          {totalCount.toLocaleString()} feature films in your database.
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mt-5 flex flex-wrap gap-2">
           {styleTabs.map((s) => (
             <Link
               key={s.key || "all-style"}
               href={`/movies${s.key ? `?style=${s.key}` : ""}${
                 country ? `${s.key ? "&" : "?"}country=${country}` : ""
               }`}
-              className={`border px-3 py-1.5 font-mono text-xs ${
+              className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors ${
                 style === s.key
-                  ? "border-accent bg-accent text-accent-ink"
-                  : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                  ? "bg-accent font-semibold text-accent-ink"
+                  : "bg-surface/60 text-muted hover:bg-surface hover:text-ink"
               }`}
             >
               {s.label}
@@ -111,10 +114,10 @@ async function MoviesContent({ searchParams }: MoviesPageProps) {
               href={`/movies${t.key ? `?country=${t.key}` : ""}${
                 style ? `${t.key ? "&" : "?"}style=${style}` : ""
               }`}
-              className={`border px-3 py-1.5 font-mono text-xs ${
+              className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors ${
                 country === t.key
-                  ? "border-ink bg-ink text-paper"
-                  : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                  ? "bg-ink font-semibold text-paper"
+                  : "bg-surface/40 text-muted hover:bg-surface hover:text-ink"
               }`}
             >
               {t.label}
@@ -124,7 +127,7 @@ async function MoviesContent({ searchParams }: MoviesPageProps) {
       </div>
 
       {movies.length === 0 ? (
-        <div className="mt-10 border border-hairline bg-surface p-8 text-center">
+        <div className="mt-10 rounded-2xl bg-surface/40 p-10 text-center">
           <p className="font-serif text-lg text-ink">No movies matching this filter yet.</p>
           <p className="mt-1 text-xs text-muted">
             Import or add films from /admin to grow this collection.

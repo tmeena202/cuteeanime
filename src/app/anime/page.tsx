@@ -107,16 +107,23 @@ async function CatalogResults({ searchParams }: CatalogPageProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-      <div className="border-b border-hairline pb-6">
-        <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
-          Anime Index
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          {totalCount} {totalCount === 1 ? "title" : "titles"} in your database
-          {genreSlug ? ` · Genre: ${genreSlug}` : ""}
-          {q ? ` · Matching "${q}"` : ""}
-        </p>
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
+      <div className="animate-fade-up rounded-2xl border border-hairline bg-surface/70 p-6 backdrop-blur-sm">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+              Browse Catalog
+            </p>
+            <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
+              Anime Index
+            </h1>
+          </div>
+          <p className="font-mono text-xs text-muted">
+            {totalCount.toLocaleString()} {totalCount === 1 ? "title" : "titles"}
+            {genreSlug ? ` · Genre: ${genreSlug}` : ""}
+            {q ? ` · Matching "${q}"` : ""}
+          </p>
+        </div>
 
         {/* Search, Filter & Sort Bar */}
         <form
@@ -129,13 +136,13 @@ async function CatalogResults({ searchParams }: CatalogPageProps) {
             name="q"
             defaultValue={q}
             placeholder="Title or studio..."
-            className="border border-hairline bg-elevated px-3 py-2 text-xs text-ink placeholder:text-muted focus:border-ink focus:outline-none lg:col-span-2"
+            className="rounded-xl border border-hairline bg-elevated px-3.5 py-2.5 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none lg:col-span-2"
           />
 
           <select
             name="genre"
             defaultValue={genreSlug}
-            className="border border-hairline bg-elevated px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+            className="rounded-xl border border-hairline bg-elevated px-3.5 py-2.5 text-xs text-ink focus:border-accent focus:outline-none"
           >
             <option value="">All Genres</option>
             {genres.map((g) => (
@@ -148,7 +155,7 @@ async function CatalogResults({ searchParams }: CatalogPageProps) {
           <select
             name="type"
             defaultValue={type}
-            className="border border-hairline bg-elevated px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+            className="rounded-xl border border-hairline bg-elevated px-3.5 py-2.5 text-xs text-ink focus:border-accent focus:outline-none"
           >
             <option value="">All Formats</option>
             <option value="TV">TV Series</option>
@@ -161,7 +168,7 @@ async function CatalogResults({ searchParams }: CatalogPageProps) {
           <select
             name="sort"
             defaultValue={sort}
-            className="border border-hairline bg-elevated px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+            className="rounded-xl border border-hairline bg-elevated px-3.5 py-2.5 text-xs text-ink focus:border-accent focus:outline-none"
           >
             <option value="rating">Sort: Top Rated</option>
             <option value="newest">Sort: Newest</option>
@@ -171,14 +178,14 @@ async function CatalogResults({ searchParams }: CatalogPageProps) {
           <div className="flex gap-2">
             <button
               type="submit"
-              className="flex-1 bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover"
+              className="flex-1 rounded-xl bg-accent px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-accent-ink shadow-md shadow-accent/25 transition-all hover:bg-accent-hover"
             >
               Filter
             </button>
             {(q || genreSlug || type || status || sort !== "rating") && (
               <Link
                 href="/anime"
-                className="border border-hairline bg-elevated px-3 py-2 text-xs font-medium text-ink hover:border-ink"
+                className="rounded-xl border border-hairline bg-elevated px-3.5 py-2.5 text-xs font-medium text-ink transition-colors hover:border-ink"
               >
                 Reset
               </Link>
@@ -188,7 +195,7 @@ async function CatalogResults({ searchParams }: CatalogPageProps) {
       </div>
 
       {animes.length === 0 ? (
-        <div className="mt-10 border border-hairline bg-surface p-8 text-center">
+        <div className="mt-10 rounded-2xl border border-hairline bg-surface p-10 text-center">
           <p className="font-serif text-lg text-ink">No matching anime found.</p>
           <p className="mt-1 text-xs text-muted">
             Try clearing your filters or import this title in the Admin panel.

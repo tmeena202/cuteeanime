@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { Crown, Star, ThumbsUp } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getCachedReviewsList } from "@/lib/anime";
 
 export const metadata: Metadata = {
   title: "Community Anime Reviews",
@@ -16,38 +15,19 @@ interface ReviewsPageProps {
 }
 
 async function ReviewsList({ searchParams }: ReviewsPageProps) {
-  await connection();
   const params = await searchParams;
   const sort = params.sort === "helpful" || params.sort === "rating" ? params.sort : "newest";
 
-  const orderBy =
-    sort === "helpful"
-      ? [{ helpfulCount: "desc" as const }, { createdAt: "desc" as const }]
-      : sort === "rating"
-      ? [{ rating: "desc" as const }, { createdAt: "desc" as const }]
-      : [{ createdAt: "desc" as const }];
-
-  const reviews = await prisma.review.findMany({
-    orderBy,
-    take: 40,
-    include: {
-      user: {
-        select: {
-          username: true,
-          subscription: { select: { status: true } },
-        },
-      },
-      anime: {
-        select: { slug: true, title: true, titleEnglish: true },
-      },
-    },
-  });
+  const reviews = await getCachedReviewsList(sort);
 
   return (
-    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-4xl px-4 py-10 sm:px-8">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
         <div>
-          <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
+          <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+            Critiques &amp; Impressions
+          </p>
+          <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
             Community Reviews
           </h1>
           <p className="mt-1 text-sm text-muted">
@@ -64,10 +44,10 @@ async function ReviewsList({ searchParams }: ReviewsPageProps) {
             <Link
               key={opt.key}
               href={`/reviews?sort=${opt.key}`}
-              className={`border px-3 py-1.5 ${
+              className={`rounded-full px-3.5 py-1.5 transition-colors ${
                 sort === opt.key
-                  ? "border-ink bg-ink text-paper"
-                  : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                  ? "bg-accent font-semibold text-accent-ink"
+                  : "bg-surface/60 text-muted hover:bg-surface hover:text-ink"
               }`}
             >
               {opt.label}
@@ -77,21 +57,17 @@ async function ReviewsList({ searchParams }: ReviewsPageProps) {
       </div>
 
       {reviews.length === 0 ? (
-        <p className="mt-8 border border-hairline bg-surface p-6 text-sm text-muted">
+        <p className="mt-8 rounded-2xl bg-surface/40 p-8 text-sm text-muted">
           No reviews published yet. Visit any anime page to share your thoughts.
         </p>
       ) : (
-        <div className="mt-8 space-y-5">
+        <div className="mt-4 divide-y divide-hairline">
           {reviews.map((review) => {
             const isSupporter = review.user.subscription?.status === "ACTIVE";
             return (
               <article
                 key={review.id}
-                className={`border p-6 ${
-                  isSupporter
-                    ? "border-accent bg-elevated"
-                    : "border-hairline bg-elevated"
-                }`}
+                className="py-6"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs text-muted">
                   <Link

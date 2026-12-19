@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { connection } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { ANIME_CARD_SELECT } from "@/lib/anime";
 import { getCurrentUser } from "@/lib/auth";
 import { AnimeCard } from "@/components/AnimeCard";
 
@@ -40,7 +41,7 @@ async function ListDetailContent({ params }: ListDetailProps) {
           orderBy: { order: "asc" },
           include: {
             anime: {
-              include: { genres: { include: { genre: true } } },
+              select: ANIME_CARD_SELECT,
             },
           },
         },
@@ -54,7 +55,7 @@ async function ListDetailContent({ params }: ListDetailProps) {
   }
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
       <nav className="mb-6 flex items-center gap-2 font-mono text-xs text-muted">
         <Link href="/lists" className="hover:text-ink">
           Curated Lists

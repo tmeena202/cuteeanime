@@ -78,7 +78,7 @@ export function ListsClient({
       {isLoggedIn ? (
         <form
           onSubmit={handleCreate}
-          className="border border-hairline bg-elevated p-6 space-y-4"
+          className="space-y-4 rounded-2xl bg-surface/40 p-6"
         >
           <div className="flex items-center gap-2">
             <ListPlus className="h-4 w-4 text-accent" />
@@ -94,7 +94,7 @@ export function ListsClient({
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Cozy Rainy-Day Watchlist, Top 12-Episode Anime..."
-            className="w-full border border-hairline bg-paper px-3 py-2 text-sm text-ink focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-hairline bg-paper px-3.5 py-2.5 text-sm text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
 
           <textarea
@@ -102,7 +102,7 @@ export function ListsClient({
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Short note describing the theme of this collection..."
-            className="w-full border border-hairline bg-paper px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-hairline bg-paper px-3.5 py-2.5 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
           />
 
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -119,7 +119,7 @@ export function ListsClient({
             <button
               type="submit"
               disabled={creating}
-              className="bg-accent px-5 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover disabled:opacity-50"
+              className="rounded-xl bg-accent px-5 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-50"
             >
               {creating ? "Creating..." : "Create List"}
             </button>
@@ -128,7 +128,7 @@ export function ListsClient({
           {error && <p className="text-xs text-accent">{error}</p>}
         </form>
       ) : (
-        <div className="border border-hairline bg-surface p-5 text-xs text-muted">
+        <div className="rounded-2xl bg-surface/40 p-5 text-xs text-muted">
           <Link href="/login" className="font-semibold text-accent underline">
             Sign in
           </Link>{" "}
@@ -137,15 +137,15 @@ export function ListsClient({
       )}
 
       {lists.length === 0 ? (
-        <p className="border border-hairline bg-surface p-6 text-sm text-muted">
+        <p className="rounded-2xl bg-surface/40 p-6 text-sm text-muted">
           No curated lists yet. Create the first one above!
         </p>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
           {lists.map((list) => (
             <div
               key={list.id}
-              className="flex flex-col justify-between border border-hairline bg-elevated p-5"
+              className="flex flex-col justify-between border-t border-hairline pt-4 transition-colors hover:border-accent"
             >
               <div>
                 <div className="flex items-center justify-between gap-2 font-mono text-[11px] text-muted">

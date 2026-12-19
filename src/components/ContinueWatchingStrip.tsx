@@ -2,18 +2,20 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Minus, Play, Plus } from "lucide-react";
 
 export interface ContinueItem {
   id: string;
   animeId: string;
   status: string;
   episodesWatched: number;
+  chaptersRead?: number;
   rewatchCount: number;
   anime: {
     slug: string;
     title: string;
     titleEnglish: string | null;
+    coverImage: string;
     episodes: number | null;
     chapters: number | null;
     mediaKind: string;
@@ -30,14 +32,16 @@ export function ContinueWatchingStrip({
 
   if (items.length === 0) return null;
 
-  async function increment(item: ContinueItem) {
+  async function adjustProgress(item: ContinueItem, delta: 1 | -1) {
     const isReading = ["MANGA", "MANHWA", "MANHUA"].includes(
       item.anime.mediaKind,
     );
+    const current = isReading ? (item.chaptersRead ?? 0) : item.episodesWatched;
     const max = isReading ? item.anime.chapters : item.anime.episodes;
-    const nextCount = max
-      ? Math.min(max, item.episodesWatched + 1)
-      : item.episodesWatched + 1;
+    const rawNext = Math.max(0, current + delta);
+    const nextCount = max ? Math.min(max, rawNext) : rawNext;
+    if (nextCount === current) return;
+
     const nextStatus = max && nextCount >= max ? "COMPLETED" : "WATCHING";
 
     setBusyId(item.id);
@@ -48,7 +52,9 @@ export function ContinueWatchingStrip({
         body: JSON.stringify({
           animeId: item.animeId,
           status: nextStatus,
-          episodesWatched: nextCount,
+          ...(isReading
+            ? { chaptersRead: nextCount, episodesWatched: item.episodesWatched }
+            : { episodesWatched: nextCount }),
           rewatchCount: item.rewatchCount,
         }),
       });
@@ -58,7 +64,11 @@ export function ContinueWatchingStrip({
       } else {
         setItems((prev) =>
           prev.map((i) =>
-            i.id === item.id ? { ...i, episodesWatched: nextCount } : i,
+            i.id === item.id
+              ? isReading
+                ? { ...i, chaptersRead: nextCount }
+                : { ...i, episodesWatched: nextCount }
+              : i,
           ),
         );
       }
@@ -68,62 +78,116 @@ export function ContinueWatchingStrip({
   }
 
   return (
-    <section className="mb-8 border border-hairline bg-surface p-4">
-      <div className="mb-3 flex items-center justify-between">
-        <span className="font-mono text-[11px] uppercase tracking-widest text-accent">
+    <section className="animate-fade-up mb-12">
+      <div className="mb-4 flex items-center justify-between border-b border-hairline pb-2.5">
+        <span className="font-mono text-[11px] font-semibold uppercase tracking-widest text-accent">
           Continue Watching / Reading
         </span>
         <Link
           href="/bookmarks"
-          className="text-xs font-medium text-ink hover:text-accent"
+          className="text-xs font-medium text-muted transition-colors hover:text-ink"
         >
           Full Watchlist →
         </Link>
       </div>
 
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {items.map((item) => {
           const displayTitle = item.anime.titleEnglish || item.anime.title;
           const isReading = ["MANGA", "MANHWA", "MANHUA"].includes(
             item.anime.mediaKind,
           );
+          const current = isReading ? (item.chaptersRead ?? 0) : item.episodesWatched;
           const total = isReading ? item.anime.chapters : item.anime.episodes;
+          const pct = total ? Math.min(100, Math.round((current / total) * 100)) : null;
+          const remaining = total ? Math.max(0, total - current) : null;
+          const nextUnit = total ? Math.min(total, current + 1) : current + 1;
 
           return (
             <div
               key={item.id}
-              className="flex items-center justify-between gap-2 border border-hairline bg-elevated px-3 py-2"
+              className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-surface shadow-lg transition-transform duration-300 hover:-translate-y-0.5 hover:shadow-2xl"
             >
-              <div className="min-w-0">
+              {item.anime.coverImage && (
+                <img
+                  src={item.anime.coverImage}
+                  alt={displayTitle}
+                  referrerPolicy="no-referrer"
+                  className="absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
+                />
+              )}
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/95 via-black/45 to-black/20" />
+
+              {/* Top Overlay: Progress Pill + Quick -1/+1 */}
+              <div className="absolute inset-x-3 top-3 z-10 flex items-center justify-between gap-2">
+                <span className="rounded-full bg-black/65 px-2.5 py-1 font-mono text-[10px] font-semibold text-white backdrop-blur-md">
+                  {isReading ? "Ch" : "Ep"} {current}
+                  {total ? ` / ${total}` : ""}
+                  {pct !== null ? ` · ${pct}%` : ""}
+                </span>
+
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={busyId === item.id || current <= 0}
+                    onClick={() => adjustProgress(item, -1)}
+                    aria-label="Decrease progress by 1"
+                    className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/65 text-white/90 backdrop-blur-md transition-colors hover:bg-black hover:text-white disabled:opacity-40"
+                  >
+                    <Minus className="h-3 w-3" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === item.id}
+                    onClick={() => adjustProgress(item, 1)}
+                    aria-label="Increase progress by 1"
+                    className="inline-flex h-7 items-center gap-0.5 rounded-full bg-black/65 px-2.5 font-mono text-[10px] font-semibold text-white backdrop-blur-md transition-colors hover:bg-accent hover:text-accent-ink disabled:opacity-50"
+                  >
+                    <Plus className="h-2.5 w-2.5" />1
+                  </button>
+                </div>
+              </div>
+
+              {/* Bottom Overlay: Title + Remaining + Direct Resume */}
+              <div className="absolute inset-x-3.5 bottom-3.5 z-10 flex items-end justify-between gap-3">
                 <Link
                   href={`/anime/${item.anime.slug}`}
-                  className="block truncate font-serif text-sm font-semibold text-ink hover:text-accent"
+                  className="min-w-0 flex-1"
                 >
-                  {displayTitle}
+                  <h3 className="truncate font-serif text-base font-bold leading-tight text-white transition-colors group-hover:text-accent">
+                    {displayTitle}
+                  </h3>
+                  <p className="mt-0.5 font-mono text-[10px] text-white/75">
+                    {remaining !== null
+                      ? `${remaining} ${isReading ? "ch" : "ep"} left`
+                      : isReading
+                        ? "Reading"
+                        : "Watching"}
+                  </p>
                 </Link>
-                <p className="font-mono text-[11px] text-muted">
-                  {isReading ? "Ch" : "Ep"} {item.episodesWatched}
-                  {total ? ` / ${total}` : ""}
-                </p>
-                {total && (
-                  <div className="progress-track mt-1.5 w-full">
-                    <div
-                      className="progress-fill"
-                      style={{
-                        width: `${Math.min(100, (item.episodesWatched / total) * 100)}%`,
-                      }}
-                    />
-                  </div>
+
+                {!isReading && (
+                  <Link
+                    href={`/anime/${item.anime.slug}/episode/${nextUnit}`}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-full bg-accent px-3 py-1.5 font-mono text-[10px] font-semibold uppercase tracking-wide text-accent-ink shadow-md shadow-accent/30 transition-colors hover:bg-accent-hover"
+                  >
+                    <Play className="h-2.5 w-2.5 fill-current" />
+                    Ep {nextUnit}
+                  </Link>
                 )}
               </div>
-              <button
-                type="button"
-                disabled={busyId === item.id}
-                onClick={() => increment(item)}
-                className="inline-flex shrink-0 items-center gap-0.5 border border-ink px-2 py-1 font-mono text-[11px] font-semibold text-ink hover:bg-ink hover:text-paper disabled:opacity-50"
-              >
-                <Plus className="h-3 w-3" />1
-              </button>
+
+              {/* Bottom Edge Progress Bar */}
+              {total && (
+                <div className="absolute inset-x-0 bottom-0 h-1 bg-white/20">
+                  <div
+                    className="h-full bg-accent transition-all duration-300"
+                    style={{
+                      width: `${Math.min(100, (current / total) * 100)}%`,
+                    }}
+                  />
+                </div>
+              )}
             </div>
           );
         })}

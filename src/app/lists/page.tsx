@@ -37,9 +37,12 @@ async function ListsContent() {
   }));
 
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
       <div className="mb-8 border-b border-hairline pb-5">
-        <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+          Collections
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
           Curated Lists
         </h1>
         <p className="mt-1 text-sm text-muted">

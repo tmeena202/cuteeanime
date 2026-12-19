@@ -98,10 +98,10 @@ export function PaginationBar({
             <Link
               key={size}
               href={buildUrl(basePath, 1, size, extraParams)}
-              className={`border px-2 py-1 ${
+              className={`rounded-lg border px-2.5 py-1 transition-colors ${
                 limit === size
-                  ? "border-ink bg-ink text-paper"
-                  : "border-hairline bg-elevated text-ink hover:border-ink"
+                  ? "border-accent bg-accent text-accent-ink"
+                  : "border-hairline bg-elevated text-ink hover:border-ink/40"
               }`}
             >
               {size}
@@ -117,12 +117,12 @@ export function PaginationBar({
             {page > 1 ? (
               <Link
                 href={buildUrl(basePath, page - 1, limit, extraParams)}
-                className="border border-hairline bg-elevated px-3 py-1.5 text-ink hover:border-ink"
+                className="rounded-lg border border-hairline bg-elevated px-3 py-1.5 text-ink transition-colors hover:border-ink/40"
               >
                 ← Prev
               </Link>
             ) : (
-              <span className="border border-hairline px-3 py-1.5 text-muted opacity-40">
+              <span className="rounded-lg border border-hairline px-3 py-1.5 text-muted opacity-40">
                 ← Prev
               </span>
             )}
@@ -136,10 +136,10 @@ export function PaginationBar({
                 <Link
                   key={p}
                   href={buildUrl(basePath, p, limit, extraParams)}
-                  className={`border px-3 py-1.5 ${
+                  className={`rounded-lg border px-3 py-1.5 transition-colors ${
                     p === page
                       ? "border-accent bg-accent font-semibold text-accent-ink"
-                      : "border-hairline bg-elevated text-ink hover:border-ink"
+                      : "border-hairline bg-elevated text-ink hover:border-ink/40"
                   }`}
                 >
                   {p}
@@ -150,12 +150,12 @@ export function PaginationBar({
             {page < totalPages ? (
               <Link
                 href={buildUrl(basePath, page + 1, limit, extraParams)}
-                className="border border-hairline bg-elevated px-3 py-1.5 text-ink hover:border-ink"
+                className="rounded-lg border border-hairline bg-elevated px-3 py-1.5 text-ink transition-colors hover:border-ink/40"
               >
                 Next →
               </Link>
             ) : (
-              <span className="border border-hairline px-3 py-1.5 text-muted opacity-40">
+              <span className="rounded-lg border border-hairline px-3 py-1.5 text-muted opacity-40">
                 Next →
               </span>
             )}
@@ -170,11 +170,11 @@ export function PaginationBar({
               value={jumpInput}
               onChange={(e) => setJumpInput(e.target.value)}
               placeholder={`1-${totalPages}`}
-              className="w-16 border border-hairline bg-elevated px-2 py-1 text-xs text-ink focus:border-ink focus:outline-none"
+              className="w-16 rounded-lg border border-hairline bg-elevated px-2.5 py-1 text-xs text-ink focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
-              className="border border-ink bg-paper px-2.5 py-1 text-ink hover:bg-ink hover:text-paper"
+              className="rounded-lg border border-hairline bg-elevated px-3 py-1 text-ink transition-colors hover:border-accent hover:bg-accent hover:text-accent-ink"
             >
               Go
             </button>

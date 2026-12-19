@@ -50,7 +50,7 @@ export function AnimeDetailTabs({
       <div
         role="tablist"
         aria-label="Anime sections"
-        className="sticky top-[57px] z-20 -mx-4 overflow-x-auto border-b border-hairline bg-paper/95 px-4 backdrop-blur sm:-mx-8 sm:px-8"
+        className="sticky top-[61px] z-20 -mx-4 overflow-x-auto border-b border-hairline bg-paper/95 px-4 backdrop-blur md:mx-0 md:px-0"
       >
         <div className="flex min-w-max gap-1">
           {tabs.map((tab) => {

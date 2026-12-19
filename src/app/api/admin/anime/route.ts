@@ -1,7 +1,48 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
 import type { AnimeStatus, AnimeType, MediaKind } from "@/generated/prisma/client";
+
+export async function GET(req: Request) {
+  const user = await getCurrentUser();
+  if (!user || user.role !== "ADMIN") {
+    return NextResponse.json({ error: "Admin access required" }, { status: 403 });
+  }
+
+  const { searchParams } = new URL(req.url);
+  const q = (searchParams.get("q") || "").trim();
+  const unfeaturedOnly = searchParams.get("unfeatured") === "true";
+
+  if (!q) {
+    return NextResponse.json({ results: [] });
+  }
+
+  try {
+    const results = await prisma.anime.findMany({
+      where: {
+        ...(unfeaturedOnly ? { featured: false } : {}),
+        OR: [
+          { title: { contains: q, mode: "insensitive" } },
+          { titleEnglish: { contains: q, mode: "insensitive" } },
+        ],
+      },
+      take: 10,
+      orderBy: { popularity: "desc" },
+      select: {
+        id: true,
+        title: true,
+        titleEnglish: true,
+        coverImage: true,
+        featured: true,
+      },
+    });
+    return NextResponse.json({ results });
+  } catch (err) {
+    console.error("Admin anime GET error:", err);
+    return NextResponse.json({ error: "Search failed." }, { status: 500 });
+  }
+}
 
 function slugify(input: string): string {
   return input
@@ -100,6 +141,7 @@ export async function POST(req: Request) {
       });
     }
 
+    revalidateTag("catalog", "max");
     return NextResponse.json({ ok: true, anime });
   } catch (err) {
     console.error("Admin anime POST error:", err);
@@ -113,63 +155,70 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Admin access required" }, { status: 403 });
   }
 
-  const body = await req.json();
-  const id = String(body.id || "");
-  if (!id) {
-    return NextResponse.json({ error: "Anime id is required" }, { status: 400 });
+  try {
+    const body = await req.json();
+    const id = String(body.id || "");
+    if (!id) {
+      return NextResponse.json({ error: "Anime id is required" }, { status: 400 });
+    }
+
+    const updated = await prisma.anime.update({
+      where: { id },
+      data: {
+        title: typeof body.title === "string" && body.title.trim() ? body.title.trim() : undefined,
+        titleEnglish:
+          typeof body.titleEnglish === "string" ? body.titleEnglish.trim() || null : undefined,
+        titleJapanese:
+          typeof body.titleJapanese === "string" ? body.titleJapanese.trim() || null : undefined,
+        synopsis: typeof body.synopsis === "string" ? body.synopsis.trim() : undefined,
+        coverImage:
+          typeof body.coverImage === "string" && body.coverImage.trim()
+            ? body.coverImage.trim()
+            : undefined,
+        bannerImage:
+          typeof body.bannerImage === "string" ? body.bannerImage.trim() || null : undefined,
+        trailerUrl:
+          typeof body.trailerUrl === "string" ? body.trailerUrl.trim() || null : undefined,
+        studio: typeof body.studio === "string" ? body.studio.trim() || null : undefined,
+        source: typeof body.source === "string" ? body.source.trim() || null : undefined,
+        mediaKind: body.mediaKind ? (body.mediaKind as MediaKind) : undefined,
+        countryOfOrigin:
+          typeof body.countryOfOrigin === "string"
+            ? body.countryOfOrigin.toUpperCase()
+            : undefined,
+        type: body.type ? (body.type as AnimeType) : undefined,
+        status: body.status ? (body.status as AnimeStatus) : undefined,
+        episodes: body.episodes !== undefined ? (body.episodes ? Number(body.episodes) : null) : undefined,
+        chapters: body.chapters !== undefined ? (body.chapters ? Number(body.chapters) : null) : undefined,
+        releaseYear:
+          body.releaseYear !== undefined
+            ? body.releaseYear
+              ? Number(body.releaseYear)
+              : null
+            : undefined,
+        featured: typeof body.featured === "boolean" ? body.featured : undefined,
+        logoUrl:
+          typeof body.logoUrl === "string" ? body.logoUrl.trim() || null : undefined,
+        featuredImages: Array.isArray(body.featuredImages)
+          ? body.featuredImages
+          : undefined,
+        relations: Array.isArray(body.relations) ? body.relations : undefined,
+        editorialNote:
+          typeof body.editorialNote === "string" ? body.editorialNote || null : undefined,
+        watchOrderNote:
+          typeof body.watchOrderNote === "string" ? body.watchOrderNote || null : undefined,
+        pacingNote:
+          typeof body.pacingNote === "string" ? body.pacingNote || null : undefined,
+      },
+    });
+
+    revalidateTag("catalog", "max");
+    revalidateTag(`anime:${updated.slug}`, "max");
+    return NextResponse.json({ ok: true, anime: updated });
+  } catch (err) {
+    console.error("Admin anime PATCH error:", err);
+    return NextResponse.json({ error: "Could not update entry." }, { status: 500 });
   }
-
-  const updated = await prisma.anime.update({
-    where: { id },
-    data: {
-      title: typeof body.title === "string" && body.title.trim() ? body.title.trim() : undefined,
-      titleEnglish:
-        typeof body.titleEnglish === "string" ? body.titleEnglish.trim() || null : undefined,
-      titleJapanese:
-        typeof body.titleJapanese === "string" ? body.titleJapanese.trim() || null : undefined,
-      synopsis: typeof body.synopsis === "string" ? body.synopsis.trim() : undefined,
-      coverImage:
-        typeof body.coverImage === "string" && body.coverImage.trim()
-          ? body.coverImage.trim()
-          : undefined,
-      bannerImage:
-        typeof body.bannerImage === "string" ? body.bannerImage.trim() || null : undefined,
-      trailerUrl:
-        typeof body.trailerUrl === "string" ? body.trailerUrl.trim() || null : undefined,
-      studio: typeof body.studio === "string" ? body.studio.trim() || null : undefined,
-      source: typeof body.source === "string" ? body.source.trim() || null : undefined,
-      mediaKind: body.mediaKind ? (body.mediaKind as MediaKind) : undefined,
-      countryOfOrigin:
-        typeof body.countryOfOrigin === "string"
-          ? body.countryOfOrigin.toUpperCase()
-          : undefined,
-      type: body.type ? (body.type as AnimeType) : undefined,
-      status: body.status ? (body.status as AnimeStatus) : undefined,
-      episodes: body.episodes !== undefined ? (body.episodes ? Number(body.episodes) : null) : undefined,
-      chapters: body.chapters !== undefined ? (body.chapters ? Number(body.chapters) : null) : undefined,
-      releaseYear:
-        body.releaseYear !== undefined
-          ? body.releaseYear
-            ? Number(body.releaseYear)
-            : null
-          : undefined,
-      featured: typeof body.featured === "boolean" ? body.featured : undefined,
-      logoUrl:
-        typeof body.logoUrl === "string" ? body.logoUrl.trim() || null : undefined,
-      featuredImages: Array.isArray(body.featuredImages)
-        ? body.featuredImages
-        : undefined,
-      relations: Array.isArray(body.relations) ? body.relations : undefined,
-      editorialNote:
-        typeof body.editorialNote === "string" ? body.editorialNote || null : undefined,
-      watchOrderNote:
-        typeof body.watchOrderNote === "string" ? body.watchOrderNote || null : undefined,
-      pacingNote:
-        typeof body.pacingNote === "string" ? body.pacingNote || null : undefined,
-    },
-  });
-
-  return NextResponse.json({ ok: true, anime: updated });
 }
 
 export async function DELETE(req: Request) {
@@ -178,17 +227,24 @@ export async function DELETE(req: Request) {
     return NextResponse.json({ error: "Admin access required" }, { status: 403 });
   }
 
-  const { searchParams } = new URL(req.url);
-  if (searchParams.get("all") === "true") {
-    await prisma.anime.deleteMany({});
-    return NextResponse.json({ ok: true, cleared: true });
-  }
+  try {
+    const { searchParams } = new URL(req.url);
+    if (searchParams.get("all") === "true") {
+      await prisma.anime.deleteMany({});
+      revalidateTag("catalog", "max");
+      return NextResponse.json({ ok: true, cleared: true });
+    }
 
-  const id = searchParams.get("id") || "";
-  if (!id) {
-    return NextResponse.json({ error: "id is required" }, { status: 400 });
-  }
+    const id = searchParams.get("id") || "";
+    if (!id) {
+      return NextResponse.json({ error: "id is required" }, { status: 400 });
+    }
 
-  await prisma.anime.delete({ where: { id } });
-  return NextResponse.json({ ok: true });
+    await prisma.anime.delete({ where: { id } });
+    revalidateTag("catalog", "max");
+    return NextResponse.json({ ok: true });
+  } catch (err) {
+    console.error("Admin anime DELETE error:", err);
+    return NextResponse.json({ error: "Could not delete entry." }, { status: 500 });
+  }
 }

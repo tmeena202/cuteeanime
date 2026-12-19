@@ -30,7 +30,7 @@ export function SubmitClient({
 
   if (!isLoggedIn) {
     return (
-      <div className="border border-hairline bg-surface p-6 text-sm text-muted">
+      <div className="rounded-2xl bg-surface/40 p-6 text-sm text-muted">
         <Link href="/login" className="font-semibold text-accent underline">
           Sign in
         </Link>{" "}

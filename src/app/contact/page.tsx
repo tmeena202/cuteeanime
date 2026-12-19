@@ -12,7 +12,7 @@ export default function ContactPage() {
       <p className="text-sm leading-relaxed text-muted">
         Have feedback, a database correction, or a partnership inquiry? Reach out to us at:
       </p>
-      <div className="border border-hairline bg-elevated p-5 font-mono text-xs text-ink">
+      <div className="rounded-2xl bg-surface/50 p-5 font-mono text-xs text-ink">
         support@cuteeanime.com
       </div>
     </div>

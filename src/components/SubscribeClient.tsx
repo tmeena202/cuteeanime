@@ -45,27 +45,27 @@ export function SubscribeClient({
   }
 
   return (
-    <div className="border border-ink bg-elevated p-7">
+    <div className="rounded-2xl bg-surface/50 p-7 backdrop-blur-sm">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
         <div>
           <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-widest text-accent">
             <Crown className="h-3.5 w-3.5" />
             cuteeanime Supporter
           </span>
-          <h2 className="mt-1 font-serif text-3xl font-semibold text-ink">
+          <h2 className="mt-1 font-serif text-3xl font-bold text-ink">
             {config.displayPrice}
           </h2>
           <p className="mt-1 text-xs text-muted">{config.methodsLabel}</p>
         </div>
 
         <div>
-          <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-muted">
+          <label className="mb-1.5 block font-mono text-[10px] uppercase tracking-wider text-muted">
             Billing Country
           </label>
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            className="border border-hairline bg-paper px-3 py-2 text-xs text-ink focus:border-ink focus:outline-none"
+            className="rounded-xl border border-hairline bg-paper px-3.5 py-2 text-xs text-ink focus:border-accent focus:outline-none"
           >
             {SUPPORTED_COUNTRIES.map((c) => (
               <option key={c.countryCode} value={c.countryCode}>
@@ -98,12 +98,12 @@ export function SubscribeClient({
       {!isLoggedIn ? (
         <Link
           href="/login"
-          className="inline-flex w-full items-center justify-center bg-accent py-3 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover"
+          className="inline-flex w-full items-center justify-center rounded-xl bg-accent py-3 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover"
         >
           Sign in to Subscribe
         </Link>
       ) : isSubscriber ? (
-        <div className="border border-accent bg-surface p-4 text-center text-xs font-medium text-accent">
+        <div className="rounded-xl bg-accent/10 p-4 text-center text-xs font-medium text-accent">
           Your cuteeanime Supporter membership is active. Thank you!
         </div>
       ) : (
@@ -111,7 +111,7 @@ export function SubscribeClient({
           type="button"
           disabled={loading}
           onClick={handleSubscribe}
-          className="w-full bg-accent py-3 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover disabled:opacity-50"
+          className="w-full rounded-xl bg-accent py-3 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover disabled:opacity-50"
         >
           {loading
             ? "Activating..."

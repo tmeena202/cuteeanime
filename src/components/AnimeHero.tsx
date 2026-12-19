@@ -1,7 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ChevronRight, Play, RotateCcw, Star } from "lucide-react";
+import { Calendar, ChevronRight, Layers, Play, RotateCcw, Star } from "lucide-react";
 import type { ReactNode } from "react";
+import { SynopsisExpand } from "./SynopsisExpand";
+import { TrailerModalButton } from "./TrailerModalButton";
 
 interface RelatedEntry {
   relationType: string;
@@ -14,6 +16,7 @@ interface AnimeHeroProps {
   title: string;
   originalTitle: string;
   japaneseTitle: string | null;
+  logoUrl?: string | null;
   synopsis: string;
   coverImage: string;
   bannerImage: string | null;
@@ -33,6 +36,8 @@ interface AnimeHeroProps {
   totalUnits: number | null;
   isReadingMedia: boolean;
   actionControls: ReactNode;
+  sidebarDetails?: ReactNode;
+  mainContent?: ReactNode;
 }
 
 function formatLabel(value: string) {
@@ -43,6 +48,7 @@ export function AnimeHero({
   title,
   originalTitle,
   japaneseTitle,
+  logoUrl = null,
   synopsis,
   coverImage,
   bannerImage,
@@ -62,6 +68,8 @@ export function AnimeHero({
   totalUnits,
   isReadingMedia,
   actionControls,
+  sidebarDetails,
+  mainContent,
 }: AnimeHeroProps) {
   const unit = isReadingMedia ? "Chapter" : "Episode";
   const unitShort = isReadingMedia ? "Ch" : "Ep";
@@ -75,7 +83,7 @@ export function AnimeHero({
     progress === 0
       ? `Start ${unit} 1`
       : isFinished
-        ? `Rewatch from ${unitShort} 1`
+        ? `Rewatch ${unitShort} 1`
         : `Continue ${unitShort} ${nextUnit}`;
 
   const meta = [
@@ -86,51 +94,82 @@ export function AnimeHero({
   ].filter(Boolean) as string[];
 
   return (
-    <section className="relative isolate overflow-hidden border-b border-hairline">
-      <div aria-hidden className="absolute inset-0 -z-10">
+    <div className="relative isolate">
+      {/* Top Full-Bleed Atmospheric Banner (ANI.PM / Re:ANIME style) */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] overflow-hidden sm:h-[480px]"
+      >
         <Image
           src={bannerImage || coverImage}
           alt=""
           fill
           priority
           sizes="100vw"
-          className="scale-110 object-cover opacity-25 blur-2xl"
+          className={`object-cover ${
+            bannerImage
+              ? "scale-105 opacity-40"
+              : "scale-110 opacity-30 blur-xl"
+          }`}
         />
-        <div className="absolute inset-0 bg-linear-to-b from-paper/40 via-paper/80 to-paper" />
+        <div className="absolute inset-0 bg-linear-to-b from-paper/35 via-paper/80 to-paper" />
+        <div className="absolute inset-0 bg-linear-to-r from-paper/85 via-paper/30 to-paper/85" />
       </div>
 
-      <div className="mx-auto flex max-w-[1440px] flex-col gap-6 px-4 py-6 sm:px-8 md:flex-row md:gap-8 md:py-10">
-        <div className="flex shrink-0 flex-row gap-4 md:w-[220px] md:flex-col lg:w-[250px]">
-          <div className="relative aspect-[2/3] w-[130px] shrink-0 overflow-hidden rounded-md border border-hairline bg-surface shadow-2xl md:w-full">
-            <Image
-              src={coverImage}
-              alt={`${title} poster`}
-              fill
-              priority
-              sizes="(min-width: 1024px) 250px, (min-width: 768px) 220px, 130px"
-              className="object-cover"
-            />
+      <div className="mx-auto grid max-w-[1440px] gap-8 px-4 pb-16 pt-6 sm:px-8 md:grid-cols-[240px_minmax(0,1fr)] md:items-start lg:grid-cols-[260px_minmax(0,1fr)]">
+        {/* LEFT RAIL: Poster + Primary Actions + Series Details & Tags below Watch Trailer */}
+        <aside className="flex flex-col gap-5">
+          <div className="flex flex-row gap-4 md:flex-col">
+            <div className="relative aspect-[2/3] w-[126px] shrink-0 overflow-hidden rounded-xl border border-hairline bg-surface shadow-2xl md:w-full">
+              <Image
+                src={coverImage}
+                alt={`${title} poster`}
+                fill
+                priority
+                sizes="(min-width: 1024px) 260px, (min-width: 768px) 240px, 126px"
+                className="object-cover"
+              />
+            </div>
+
+            {/* Mobile Summary Next to Poster */}
+            <div className="flex min-w-0 flex-1 flex-col justify-end gap-2 md:hidden">
+              <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
+                {meta.join(" · ")}
+              </p>
+              <h1 className="text-balance font-serif text-2xl font-bold leading-tight text-ink">
+                {title}
+              </h1>
+              {rating > 0 && (
+                <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-rating">
+                  <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
+                  {rating.toFixed(1)}
+                </span>
+              )}
+            </div>
+
+            <div className="hidden flex-col gap-2.5 md:flex">
+              <a
+                href={`#episode-${nextUnit}`}
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink shadow-lg shadow-accent/25 transition-all hover:bg-accent-hover hover:shadow-xl"
+              >
+                {isFinished ? (
+                  <RotateCcw className="h-4 w-4" aria-hidden />
+                ) : (
+                  <Play className="h-4 w-4 fill-current" aria-hidden />
+                )}
+                {primaryLabel}
+              </a>
+              {trailerUrl && (
+                <TrailerModalButton trailerUrl={trailerUrl} title={title} />
+              )}
+            </div>
           </div>
 
-          <div className="flex min-w-0 flex-1 flex-col justify-end gap-2 md:hidden">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-muted">
-              {meta.join(" · ")}
-            </p>
-            <h1 className="text-balance font-serif text-2xl font-semibold leading-tight text-ink">
-              {title}
-            </h1>
-            {rating > 0 && (
-              <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-rating">
-                <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
-                {rating.toFixed(1)}
-              </span>
-            )}
-          </div>
-
-          <div className="hidden flex-col gap-2 md:flex">
+          {/* Mobile Primary CTAs */}
+          <div className="flex flex-col gap-2 md:hidden">
             <a
               href={`#episode-${nextUnit}`}
-              className="inline-flex items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-accent px-4 py-2.5 text-sm font-semibold text-accent-ink shadow-md shadow-accent/25 transition-colors hover:bg-accent-hover"
             >
               {isFinished ? (
                 <RotateCcw className="h-4 w-4" aria-hidden />
@@ -140,170 +179,224 @@ export function AnimeHero({
               {primaryLabel}
             </a>
             {trailerUrl && (
-              <a
-                href={trailerUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-md border border-hairline bg-elevated px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-ink"
-              >
-                Watch trailer
-              </a>
-            )}
-          </div>
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-5">
-          <div className="hidden flex-col gap-2 md:flex">
-            <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-              {meta.join(" · ")}
-            </p>
-            <h1 className="text-balance font-serif text-4xl font-semibold leading-tight text-ink lg:text-5xl">
-              {title}
-            </h1>
-            {(japaneseTitle || originalTitle !== title) && (
-              <p className="truncate text-sm text-muted">
-                {japaneseTitle || originalTitle}
-              </p>
+              <TrailerModalButton trailerUrl={trailerUrl} title={title} />
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {rating > 0 && (
-              <span className="hidden items-center gap-1.5 rounded-md bg-rating px-2.5 py-1 font-mono text-xs font-semibold text-rating-ink md:inline-flex">
-                <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
-                {rating.toFixed(1)}
-                <span className="font-normal opacity-80">
-                  ({ratingCount.toLocaleString()})
-                </span>
-              </span>
-            )}
-            {aniListScore !== null && (
-              <span className="rounded-md border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-ink">
-                AniList {aniListScore}%
-              </span>
-            )}
-            {totalUnits ? (
-              <span className="rounded-md border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-ink">
-                {totalUnits} {isReadingMedia ? "ch" : "eps"}
-              </span>
-            ) : null}
-            <span className="rounded-md border border-hairline bg-elevated px-2.5 py-1 font-mono text-xs text-muted">
-              {bookmarkCount.toLocaleString()} tracking
-            </span>
-            {genres.slice(0, 5).map((genre) => (
-              <Link
-                key={genre.id}
-                href={`/anime?genre=${genre.slug}`}
-                className="rounded-md border border-hairline px-2.5 py-1 text-xs text-muted transition-colors hover:border-ink hover:text-ink"
-              >
-                {genre.name}
-              </Link>
-            ))}
-          </div>
-
-          {synopsis && (
-            <p className="line-clamp-3 max-w-3xl text-pretty text-sm leading-relaxed text-muted">
-              {synopsis}
-            </p>
+          {/* Series Details, Alternative Titles & Tags directly below Watch trailer */}
+          {sidebarDetails && (
+            <>
+              <div className="hidden flex-col gap-4 md:flex">{sidebarDetails}</div>
+              <details className="group rounded-2xl bg-surface/40 md:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 font-mono text-[11px] font-semibold uppercase tracking-widest text-muted">
+                  <span>Series Details &amp; Tags</span>
+                  <ChevronRight className="h-4 w-4 transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="flex flex-col gap-4 px-2 pb-3">{sidebarDetails}</div>
+              </details>
+            </>
           )}
+        </aside>
 
-          <div className="rounded-lg border border-hairline bg-elevated/90 p-4 backdrop-blur sm:p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-col gap-1">
-                <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                  Your progress
-                </p>
-                <p className="font-serif text-2xl font-semibold tabular-nums text-ink">
-                  {unitShort} {progress}
-                  <span className="text-base font-normal text-muted">
-                    {totalUnits ? ` / ${totalUnits}` : ""}
-                  </span>
-                </p>
-              </div>
-              <div className="flex flex-col gap-1 sm:items-end">
-                <p className="font-mono text-xs tabular-nums text-ink">
-                  {totalUnits ? `${progressPercent}% complete` : "Ongoing"}
-                </p>
-                {remaining !== null && (
-                  <p className="font-mono text-[11px] text-muted">
-                    {remaining === 0
-                      ? "All caught up"
-                      : `${remaining} ${isReadingMedia ? "chapters" : "episodes"} left`}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            {totalUnits ? (
-              <div
-                className="mt-3 h-2 overflow-hidden rounded-full bg-hairline"
-                role="progressbar"
-                aria-valuemin={0}
-                aria-valuemax={totalUnits}
-                aria-valuenow={progress}
-                aria-label={`${unit} progress`}
-              >
-                <div
-                  className="h-full rounded-full bg-accent transition-all duration-300"
-                  style={{ width: `${progressPercent}%` }}
+        {/* RIGHT MAIN COLUMN: Title/Logo + Metadata + Synopsis + Compact Tracking Bar + Tabs */}
+        <div className="flex min-w-0 flex-col gap-6">
+          {/* Header Block */}
+          <div className="space-y-4">
+            <div className="hidden flex-col gap-2 md:flex">
+              {logoUrl ? (
+                <img
+                  src={logoUrl}
+                  alt={title}
+                  className="max-h-20 w-auto max-w-sm object-contain object-left"
                 />
-              </div>
-            ) : null}
-
-            <a
-              href={`#episode-${nextUnit}`}
-              className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-md bg-accent px-4 py-3 text-sm font-semibold text-accent-ink transition-colors hover:bg-accent-hover md:hidden"
-            >
-              <Play className="h-4 w-4 fill-current" aria-hidden />
-              {primaryLabel}
-            </a>
-
-            <div className="mt-4 border-t border-hairline pt-4">
-              {actionControls}
+              ) : (
+                <h1 className="text-balance font-serif text-3xl font-bold leading-tight text-ink lg:text-4xl xl:text-5xl">
+                  {title}
+                </h1>
+              )}
+              {(japaneseTitle || originalTitle !== title) && (
+                <p className="truncate text-sm text-muted">
+                  {japaneseTitle || originalTitle}
+                </p>
+              )}
             </div>
+
+            {/* Metadata + Genre Pills (ANI.PM badge row) */}
+            <div className="flex flex-wrap items-center gap-2">
+              {rating > 0 && (
+                <span className="inline-flex items-center gap-1.5 rounded-lg bg-rating/15 px-2.5 py-1 font-mono text-xs font-semibold text-rating border border-rating/30">
+                  <Star className="h-3.5 w-3.5 fill-current" aria-hidden />
+                  {rating.toFixed(1)}
+                  <span className="font-normal opacity-80">
+                    ({ratingCount.toLocaleString()})
+                  </span>
+                </span>
+              )}
+              {releaseYear && (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-elevated/90 px-2.5 py-1 font-mono text-xs text-ink">
+                  <Calendar className="h-3 w-3 text-muted" aria-hidden />
+                  {releaseYear}
+                </span>
+              )}
+              {totalUnits ? (
+                <span className="inline-flex items-center gap-1 rounded-lg border border-hairline bg-elevated/90 px-2.5 py-1 font-mono text-xs text-ink">
+                  <Layers className="h-3 w-3 text-muted" aria-hidden />
+                  {totalUnits} {isReadingMedia ? "Chapters" : "Episodes"}
+                </span>
+              ) : null}
+              <span className="rounded-lg border border-hairline bg-elevated/90 px-2.5 py-1 font-mono text-xs text-ink">
+                {type}
+              </span>
+              {aniListScore !== null && (
+                <span className="rounded-lg border border-hairline bg-elevated/90 px-2.5 py-1 font-mono text-xs text-ink">
+                  AL {aniListScore}%
+                </span>
+              )}
+              {genres.slice(0, 6).map((genre) => (
+                <Link
+                  key={genre.id}
+                  href={`/anime?genre=${genre.slug}`}
+                  className="rounded-lg border border-hairline bg-surface/80 px-2.5 py-1 text-xs text-muted transition-colors hover:border-accent hover:text-ink"
+                >
+                  {genre.name}
+                </Link>
+              ))}
+            </div>
+
+            {/* Synopsis with More/Less toggle */}
+            {synopsis && <SynopsisExpand text={synopsis} />}
+
+            {/* Mobile CTAs */}
+            <div className="flex flex-wrap gap-2 md:hidden">
+              <a
+                href={`#episode-${nextUnit}`}
+                className="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink shadow-md"
+              >
+                {isFinished ? (
+                  <RotateCcw className="h-4 w-4" aria-hidden />
+                ) : (
+                  <Play className="h-4 w-4 fill-current" aria-hidden />
+                )}
+                {primaryLabel}
+              </a>
+              {trailerUrl && (
+                <TrailerModalButton trailerUrl={trailerUrl} title={title} compact />
+              )}
+            </div>
+
+            {/* Mobile Series Details Accordion */}
+            {sidebarDetails && (
+              <details className="group rounded-xl border border-hairline bg-elevated/90 p-3.5 md:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-[11px] font-semibold uppercase tracking-widest text-ink">
+                  <span>Series Details &amp; Tags</span>
+                  <ChevronRight className="h-4 w-4 text-muted transition-transform group-open:rotate-90" />
+                </summary>
+                <div className="mt-3 flex flex-col gap-3 border-t border-hairline pt-3">
+                  {sidebarDetails}
+                </div>
+              </details>
+            )}
           </div>
 
-          {relations.length > 0 && (
-            <nav aria-label="Seasons and related titles" className="flex flex-col gap-2">
-              <p className="font-mono text-[11px] uppercase tracking-wider text-muted">
-                Seasons & related
-              </p>
-              <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
-                {relations.slice(0, 10).map((rel, idx) => (
-                  <Link
-                    key={`${rel.title}-${idx}`}
-                    href={`/anime?q=${encodeURIComponent(rel.title)}`}
-                    className="group flex w-[220px] shrink-0 items-center gap-3 rounded-md border border-hairline bg-elevated p-2 transition-colors hover:border-accent"
-                  >
-                    {rel.coverImage ? (
-                      <img
-                        src={rel.coverImage}
-                        alt=""
-                        className="h-14 w-10 shrink-0 rounded-sm object-cover"
-                      />
-                    ) : (
-                      <span className="h-14 w-10 shrink-0 rounded-sm bg-surface" />
-                    )}
-                    <span className="flex min-w-0 flex-1 flex-col">
-                      <span className="truncate font-mono text-[10px] uppercase tracking-wider text-accent">
-                        {formatLabel(rel.relationType)}
-                        {rel.format ? ` · ${rel.format}` : ""}
-                      </span>
-                      <span className="line-clamp-2 text-xs font-medium leading-snug text-ink">
-                        {rel.title}
-                      </span>
-                    </span>
-                    <ChevronRight
-                      className="h-4 w-4 shrink-0 text-muted transition-colors group-hover:text-accent"
-                      aria-hidden
-                    />
-                  </Link>
-                ))}
+          {/* Compact Progress Graph & Inline Tracking Controls */}
+          <div className="rounded-2xl border border-hairline bg-elevated/90 p-4 shadow-lg backdrop-blur-md">
+            <div className="mb-3 flex flex-wrap items-center gap-4">
+              {/* Radial Progress Ring */}
+              <div className="relative flex h-12 w-12 shrink-0 items-center justify-center">
+                <svg className="h-12 w-12 -rotate-90" viewBox="0 0 44 44" aria-hidden>
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r="18"
+                    fill="none"
+                    stroke="var(--border-hairline)"
+                    strokeWidth="4"
+                  />
+                  <circle
+                    cx="22"
+                    cy="22"
+                    r="18"
+                    fill="none"
+                    stroke="var(--accent)"
+                    strokeWidth="4"
+                    strokeLinecap="round"
+                    strokeDasharray={113.1}
+                    strokeDashoffset={113.1 - (113.1 * progressPercent) / 100}
+                    className="transition-all duration-500"
+                  />
+                </svg>
+                <span className="absolute font-mono text-[10px] font-bold tabular-nums text-ink">
+                  {totalUnits ? `${progressPercent}%` : progress}
+                </span>
               </div>
-            </nav>
-          )}
+
+              {/* Segmented Episode Graph + Stats */}
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex items-baseline gap-2">
+                    <span className="font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+                      Progress
+                    </span>
+                    <span className="font-serif text-base font-bold tabular-nums text-ink">
+                      {unitShort} {progress}
+                      {totalUnits ? ` / ${totalUnits}` : ""}
+                    </span>
+                  </div>
+                  <span className="font-mono text-[11px] text-muted">
+                    {remaining !== null
+                      ? remaining === 0
+                        ? "Completed ✓"
+                        : `${remaining} ${isReadingMedia ? "ch" : "ep"} left`
+                      : `${bookmarkCount.toLocaleString()} tracking`}
+                  </span>
+                </div>
+
+                {totalUnits ? (
+                  <div
+                    className="flex items-center gap-1"
+                    role="progressbar"
+                    aria-valuemin={0}
+                    aria-valuemax={totalUnits}
+                    aria-valuenow={progress}
+                    aria-label={`${unit} progress`}
+                  >
+                    {Array.from(
+                      { length: Math.min(totalUnits, 24) },
+                      (_, idx) => {
+                        const segmentCount = Math.min(totalUnits, 24);
+                        const ratio = (idx + 1) / segmentCount;
+                        const filledRatio = progress / totalUnits;
+                        const isFilled = filledRatio >= ratio - 0.001;
+                        const isCurrent =
+                          !isFilled &&
+                          filledRatio >= idx / segmentCount &&
+                          progress < totalUnits;
+                        return (
+                          <span
+                            key={idx}
+                            className={`h-2 flex-1 rounded-full transition-all duration-300 ${
+                              isFilled
+                                ? "bg-accent"
+                                : isCurrent
+                                  ? "bg-accent/45"
+                                  : "bg-hairline"
+                            }`}
+                          />
+                        );
+                      },
+                    )}
+                  </div>
+                ) : null}
+              </div>
+            </div>
+
+            {actionControls}
+          </div>
+
+          {/* Main Tabs + Recommendations */}
+          {mainContent}
         </div>
       </div>
-    </section>
+    </div>
   );
 }

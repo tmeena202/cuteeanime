@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Newsreader, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
+import { Space_Grotesk, Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { AppShell } from "@/components/AppShell";
 import { BackToTop } from "@/components/BackToTop";
 import "./globals.css";
 
-const newsreader = Newsreader({
-  variable: "--font-newsreader",
+const spaceGrotesk = Space_Grotesk({
+  variable: "--font-display",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+  weight: ["500", "600", "700"],
 });
 
 const jakarta = Plus_Jakarta_Sans({
@@ -51,8 +51,10 @@ const themeInitScript = `
   (function() {
     try {
       var saved = localStorage.getItem('cutee_theme');
-      if (saved === 'dark') document.documentElement.classList.add('dark');
-    } catch (e) {}
+      if (saved !== 'paper') document.documentElement.classList.add('dark');
+    } catch (e) {
+      document.documentElement.classList.add('dark');
+    }
   })();
 `;
 
@@ -65,7 +67,7 @@ export default function RootLayout({
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${newsreader.variable} ${jakarta.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${spaceGrotesk.variable} ${jakarta.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body
         suppressHydrationWarning

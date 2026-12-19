@@ -63,18 +63,23 @@ export async function PATCH(req: Request) {
     return NextResponse.json({ error: "Admin access required." }, { status: 403 });
   }
 
-  const body = await req.json();
-  const id = String(body.id || "");
-  const status = body.status === "APPROVED" ? "APPROVED" : "REJECTED";
+  try {
+    const body = await req.json();
+    const id = String(body.id || "");
+    const status = body.status === "APPROVED" ? "APPROVED" : "REJECTED";
 
-  if (!id) {
-    return NextResponse.json({ error: "id is required." }, { status: 400 });
+    if (!id) {
+      return NextResponse.json({ error: "id is required." }, { status: 400 });
+    }
+
+    await prisma.submission.update({
+      where: { id },
+      data: { status },
+    });
+
+    return NextResponse.json({ ok: true, status });
+  } catch (err) {
+    console.error("Submission PATCH error:", err);
+    return NextResponse.json({ error: "Could not update submission." }, { status: 500 });
   }
-
-  await prisma.submission.update({
-    where: { id },
-    data: { status },
-  });
-
-  return NextResponse.json({ ok: true, status });
 }

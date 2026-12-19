@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { connection } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { getCachedGenrePage } from "@/lib/anime";
 import { AnimeCard } from "@/components/AnimeCard";
 
 interface GenrePageProps {
@@ -14,10 +13,7 @@ export async function generateMetadata({
   params,
 }: GenrePageProps): Promise<Metadata> {
   const { slug } = await params;
-  const genre = await prisma.genre.findUnique({
-    where: { slug },
-    select: { name: true },
-  });
+  const genre = await getCachedGenrePage(slug);
   if (!genre) return { title: "Genre Not Found" };
 
   return {
@@ -28,33 +24,8 @@ export async function generateMetadata({
 }
 
 async function GenreContent({ params }: GenrePageProps) {
-  await connection();
   const { slug } = await params;
-
-  const genre = await prisma.genre.findUnique({
-    where: { slug },
-    include: {
-      animes: {
-        take: 25,
-        include: {
-          anime: {
-            select: {
-              id: true,
-              slug: true,
-              title: true,
-              titleEnglish: true,
-              coverImage: true,
-              type: true,
-              releaseYear: true,
-              studio: true,
-              ratingAvg: true,
-              genres: { select: { genre: { select: { name: true, slug: true } } } },
-            },
-          },
-        },
-      },
-    },
-  });
+  const genre = await getCachedGenrePage(slug);
 
   if (!genre) notFound();
 
@@ -63,7 +34,7 @@ async function GenreContent({ params }: GenrePageProps) {
     .sort((a, b) => b.ratingAvg - a.ratingAvg);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
       <nav className="mb-6 flex items-center gap-2 font-mono text-xs text-muted">
         <Link href="/" className="hover:text-ink">
           Home

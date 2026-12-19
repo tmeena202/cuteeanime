@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
@@ -391,6 +392,7 @@ export async function POST(req: Request) {
         );
       }
       const anime = await upsertAniListMedia(media, mediaType);
+      revalidateTag("catalog", "max");
       return NextResponse.json({ ok: true, importedCount: 1, anime });
     }
 
@@ -441,6 +443,7 @@ export async function POST(req: Request) {
           if (saved) importedCount++;
         } catch {}
       }
+      revalidateTag("catalog", "max");
       return NextResponse.json({ ok: true, importedCount });
     }
 
@@ -504,6 +507,7 @@ export async function POST(req: Request) {
       }
     }
 
+    revalidateTag("catalog", "max");
     return NextResponse.json({ ok: true, importedCount });
   } catch (err) {
     console.error("Import error:", err);

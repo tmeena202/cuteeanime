@@ -1,6 +1,6 @@
 "use client";
 
-import { PanelLeft } from "lucide-react";
+import { Menu } from "lucide-react";
 
 export function SidebarToggleButton() {
   return (
@@ -9,9 +9,9 @@ export function SidebarToggleButton() {
       onClick={() => window.dispatchEvent(new Event("toggle-cutee-sidebar"))}
       aria-label="Toggle navigation sidebar"
       title="Toggle sidebar"
-      className="hidden h-8 w-8 items-center justify-center border border-hairline bg-elevated text-ink transition-colors hover:border-ink md:inline-flex"
+      className="hidden h-9 w-9 items-center justify-center rounded-full text-muted transition-colors hover:bg-surface hover:text-ink md:inline-flex"
     >
-      <PanelLeft className="h-4 w-4" />
+      <Menu className="h-[18px] w-[18px]" />
     </button>
   );
 }

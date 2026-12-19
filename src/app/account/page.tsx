@@ -28,10 +28,10 @@ async function AccountContent() {
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-12 sm:px-6">
-      <div className="border border-hairline bg-elevated p-7 space-y-6">
+      <div className="space-y-6 rounded-2xl bg-surface/50 p-7">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-5">
           <div>
-            <h1 className="font-serif text-3xl font-semibold text-ink">
+            <h1 className="font-serif text-3xl font-bold text-ink">
               @{user.username}
             </h1>
             <p className="mt-1 text-xs text-muted">{user.email}</p>
@@ -67,20 +67,20 @@ async function AccountContent() {
         <div className="flex flex-wrap gap-3 border-t border-hairline pt-5">
           <Link
             href={`/u/${user.username}`}
-            className="border border-hairline px-4 py-2 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink"
+            className="rounded-xl border border-hairline px-4 py-2 text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:border-ink/40"
           >
             Public Profile
           </Link>
           <Link
             href="/bookmarks"
-            className="bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover"
+            className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover"
           >
             View My Bookmarks
           </Link>
           {user.role === "ADMIN" && (
             <Link
               href="/admin"
-              className="border border-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
+              className="rounded-xl bg-ink px-4 py-2 text-xs font-semibold uppercase tracking-wider text-paper transition-opacity hover:opacity-90"
             >
               Open Admin Panel
             </Link>

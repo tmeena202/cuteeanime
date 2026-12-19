@@ -2,9 +2,8 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
-import { connection } from "next/server";
 import { Bookmark, MessageSquare, Star } from "lucide-react";
-import { prisma } from "@/lib/prisma";
+import { getCachedTopChart } from "@/lib/anime";
 
 export const metadata: Metadata = {
   title: "Community Rankings — Top Anime, Manga & Movies",
@@ -17,48 +16,12 @@ interface TopPageProps {
 }
 
 async function TopContent({ searchParams }: TopPageProps) {
-  await connection();
   const params = await searchParams;
   const by =
     params.by === "bookmarks" || params.by === "reviews" ? params.by : "rank";
   const media = params.media?.toUpperCase() || "ALL";
 
-  const where =
-    media === "ANIME"
-      ? { mediaKind: { in: ["ANIME" as const, "DONGHUA" as const] } }
-      : media === "MANGA"
-      ? { mediaKind: { in: ["MANGA" as const, "MANHWA" as const, "MANHUA" as const] } }
-      : media === "MOVIE"
-      ? { mediaKind: "MOVIE" as const }
-      : {};
-
-  const orderBy =
-    by === "bookmarks"
-      ? [{ bookmarkCount: "desc" as const }, { popularity: "desc" as const }]
-      : by === "reviews"
-      ? [{ reviewCount: "desc" as const }, { rankScore: "desc" as const }]
-      : [{ rankScore: "desc" as const }, { ratingCount: "desc" as const }, { popularity: "desc" as const }];
-
-  const items = await prisma.anime.findMany({
-    where,
-    orderBy,
-    take: 50,
-    select: {
-      id: true,
-      slug: true,
-      title: true,
-      titleEnglish: true,
-      coverImage: true,
-      mediaKind: true,
-      type: true,
-      releaseYear: true,
-      studio: true,
-      ratingAvg: true,
-      ratingCount: true,
-      bookmarkCount: true,
-      reviewCount: true,
-    },
-  });
+  const items = await getCachedTopChart(by, media);
 
   const sortTabs = [
     { key: "rank", label: "Community Rank" },
@@ -92,10 +55,10 @@ async function TopContent({ searchParams }: TopPageProps) {
               <Link
                 key={t.key}
                 href={`/top?by=${t.key}&media=${media}`}
-                className={`border px-3 py-1.5 font-mono text-xs ${
+                className={`rounded-full border px-3.5 py-1.5 font-mono text-xs transition-all ${
                   by === t.key
-                    ? "border-accent bg-accent text-accent-ink"
-                    : "border-hairline bg-elevated text-ink hover:border-ink"
+                    ? "border-accent bg-accent text-accent-ink shadow-sm shadow-accent/25"
+                    : "border-hairline bg-elevated text-ink hover:border-ink/40"
                 }`}
               >
                 {t.label}
@@ -108,10 +71,10 @@ async function TopContent({ searchParams }: TopPageProps) {
               <Link
                 key={m.key}
                 href={`/top?by=${by}&media=${m.key}`}
-                className={`border px-3 py-1.5 font-mono text-xs ${
+                className={`rounded-full border px-3.5 py-1.5 font-mono text-xs transition-all ${
                   media === m.key
                     ? "border-ink bg-ink text-paper"
-                    : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                    : "border-hairline bg-elevated text-muted hover:border-ink/40 hover:text-ink"
                 }`}
               >
                 {m.label}
@@ -121,21 +84,31 @@ async function TopContent({ searchParams }: TopPageProps) {
         </div>
       </div>
 
-      <div className="mt-6 divide-y divide-hairline border border-hairline bg-elevated">
+      <div className="mt-6 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-elevated shadow-sm">
         {items.map((item, idx) => {
           const displayTitle = item.titleEnglish || item.title;
           return (
             <div
               key={item.id}
-              className="flex items-center gap-4 px-4 py-3 transition-colors hover:bg-surface"
+              className="flex items-center gap-4 px-4 py-3.5 transition-colors hover:bg-surface/80"
             >
-              <span className="w-10 shrink-0 text-center font-serif text-2xl font-semibold text-muted">
+              <span
+                className={`w-10 shrink-0 text-center font-serif text-2xl font-bold ${
+                  idx === 0
+                    ? "text-rating"
+                    : idx === 1
+                      ? "text-ink"
+                      : idx === 2
+                        ? "text-accent"
+                        : "text-muted"
+                }`}
+              >
                 #{idx + 1}
               </span>
 
               <Link
                 href={`/anime/${item.slug}`}
-                className="relative h-16 w-12 shrink-0 overflow-hidden border border-hairline bg-surface"
+                className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg border border-hairline bg-surface"
               >
                 <Image
                   src={item.coverImage}

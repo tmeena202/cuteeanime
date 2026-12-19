@@ -10,179 +10,234 @@ import {
   Calendar,
   ChevronDown,
   ChevronRight,
+  Crown,
   Film,
   Home,
-  Layers,
   List,
   MessageSquarePlus,
+  Search,
+  Sparkles,
   Trophy,
   Tv,
+  UserRound,
+  X,
 } from "lucide-react";
 
-const STATIC_ITEMS = [
-  { href: "/top", label: "Top Charts", icon: Trophy },
-  { href: "/seasonal", label: "Seasonal", icon: Calendar },
+const DISCOVER_ITEMS = [
+  { href: "/", label: "Home", icon: Home, exact: true },
+  { href: "/anime", label: "Anime", icon: Tv, exact: false },
+  { href: "/manga", label: "Manga & Manhwa", icon: BookMarked, exact: false },
+  { href: "/movies", label: "Movies", icon: Film, exact: false },
+  { href: "/seasonal", label: "Seasonal", icon: Calendar, exact: false },
+  { href: "/top", label: "Top Charts", icon: Trophy, exact: false },
+];
+
+const COMMUNITY_ITEMS = [
   { href: "/lists", label: "Curated Lists", icon: List },
   { href: "/reviews", label: "Reviews", icon: BookOpen },
-  { href: "/bookmarks", label: "My Bookmarks", icon: Bookmark },
   { href: "/submit", label: "Suggest Title", icon: MessageSquarePlus },
 ];
 
-export function SidebarNav() {
+const LIBRARY_ITEMS = [
+  { href: "/bookmarks", label: "My Bookmarks", icon: Bookmark },
+];
+
+const QUICK_GENRES = [
+  { slug: "action", label: "Action" },
+  { slug: "romance", label: "Romance" },
+  { slug: "fantasy", label: "Fantasy" },
+  { slug: "sci-fi", label: "Sci-Fi" },
+  { slug: "thriller", label: "Thriller" },
+  { slug: "comedy", label: "Comedy" },
+  { slug: "drama", label: "Drama" },
+  { slug: "slice-of-life", label: "Slice of Life" },
+];
+
+export function SidebarNav({
+  open = false,
+  onClose,
+}: {
+  open?: boolean;
+  onClose?: () => void;
+}) {
   const pathname = usePathname();
-  const [browseOpen, setBrowseOpen] = useState(true);
-  const [graphicOpen, setGraphicOpen] = useState(false);
-  const [moviesOpen, setMoviesOpen] = useState(false);
+  const [genresOpen, setGenresOpen] = useState(true);
+
+  function isActiveLink(href: string, exact = false) {
+    if (exact) return pathname === href;
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   return (
-    <aside className="fixed bottom-0 left-0 top-[57px] z-40 hidden w-56 overflow-y-auto border-r border-hairline bg-paper shadow-md md:block">
-      <nav className="space-y-1 px-3 py-6 text-xs">
-        <p className="mb-2 px-3 font-mono text-[10px] uppercase tracking-widest text-muted">
-          Navigation
-        </p>
+    <aside
+      aria-label="Sidebar navigation"
+      className={`fixed bottom-0 left-0 top-[61px] z-40 hidden w-64 flex-col border-r border-hairline bg-paper/95 backdrop-blur-xl transition-transform duration-300 ease-out md:flex ${
+        open ? "translate-x-0 shadow-2xl" : "-translate-x-full"
+      }`}
+    >
+      {/* Top Quick Search + Close */}
+      <div className="flex items-center gap-2 border-b border-hairline px-3 py-3">
+        <form action="/anime" method="GET" className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" />
+          <input
+            type="search"
+            name="q"
+            placeholder="Quick search..."
+            className="w-full rounded-xl border border-hairline bg-elevated py-1.5 pl-8 pr-2.5 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+          />
+        </form>
+        {onClose && (
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close sidebar"
+            className="rounded-lg p-1.5 text-muted transition-colors hover:bg-surface hover:text-ink"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
 
-        <Link
-          href="/"
-          className={`flex items-center gap-2.5 border-l-2 px-3 py-2 font-medium transition-colors ${
-            pathname === "/"
-              ? "border-accent bg-surface font-semibold text-ink"
-              : "border-transparent text-muted hover:border-hairline hover:bg-surface hover:text-ink"
-          }`}
-        >
-          <Home className="h-3.5 w-3.5 shrink-0" />
-          <span>Home</span>
-        </Link>
+      {/* Scrollable Navigation Groups */}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4 text-xs">
+        <div>
+          <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+            Discover
+          </p>
+          <div className="space-y-0.5">
+            {DISCOVER_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isActiveLink(item.href, item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onClose}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition-colors ${
+                    active
+                      ? "bg-accent/15 font-semibold text-accent"
+                      : "text-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
 
-        {/* Browse Dropdown (Anime / Graphic Novels / Movies) */}
+        <div>
+          <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+            Community
+          </p>
+          <div className="space-y-0.5">
+            {COMMUNITY_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isActiveLink(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onClose}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition-colors ${
+                    active
+                      ? "bg-accent/15 font-semibold text-accent"
+                      : "text-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        <div>
+          <p className="mb-1.5 px-3 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted">
+            Library
+          </p>
+          <div className="space-y-0.5">
+            {LIBRARY_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isActiveLink(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onClose}
+                  className={`flex items-center gap-2.5 rounded-xl px-3 py-2 font-medium transition-colors ${
+                    active
+                      ? "bg-accent/15 font-semibold text-accent"
+                      : "text-muted hover:bg-surface hover:text-ink"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5 shrink-0" />
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Collapsible Quick Genres */}
         <div>
           <button
             type="button"
-            onClick={() => setBrowseOpen((v) => !v)}
-            className="flex w-full items-center justify-between border-l-2 border-transparent px-3 py-2 font-medium text-ink hover:bg-surface"
+            onClick={() => setGenresOpen((v) => !v)}
+            className="mb-1.5 flex w-full items-center justify-between px-3 font-mono text-[10px] font-semibold uppercase tracking-widest text-muted transition-colors hover:text-ink"
           >
-            <span className="flex items-center gap-2.5">
-              <Layers className="h-3.5 w-3.5 shrink-0 text-accent" />
-              <span>Switch</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3 w-3 text-accent" />
+              Genres
             </span>
-            {browseOpen ? (
-              <ChevronDown className="h-3.5 w-3.5 text-muted" />
+            {genresOpen ? (
+              <ChevronDown className="h-3.5 w-3.5" />
             ) : (
-              <ChevronRight className="h-3.5 w-3.5 text-muted" />
+              <ChevronRight className="h-3.5 w-3.5" />
             )}
           </button>
-
-          {browseOpen && (
-            <div className="ml-4 mt-0.5 space-y-0.5 border-l border-hairline pl-2">
-              <Link
-                href="/anime"
-                className={`block px-2.5 py-1.5 transition-colors ${
-                  pathname.startsWith("/anime")
-                    ? "font-semibold text-accent"
-                    : "text-muted hover:text-ink"
-                }`}
-              >
-                Anime
-              </Link>
-
-              {/* Graphic Novels Sub-Dropdown */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setGraphicOpen((v) => !v)}
-                  className="flex w-full items-center justify-between px-2.5 py-1.5 text-muted hover:text-ink"
+          {genresOpen && (
+            <div className="flex flex-wrap gap-1.5 px-2.5 pt-1">
+              {QUICK_GENRES.map((g) => (
+                <Link
+                  key={g.slug}
+                  href={`/genre/${g.slug}`}
+                  onClick={onClose}
+                  className={`rounded-full px-2.5 py-1 text-[11px] transition-colors ${
+                    pathname === `/genre/${g.slug}`
+                      ? "bg-accent font-semibold text-accent-ink"
+                      : "bg-surface/60 text-muted hover:bg-surface hover:text-ink"
+                  }`}
                 >
-                  <span className="flex items-center gap-1.5">
-                    <BookMarked className="h-3 w-3" />
-                    <span>Graphic Novels</span>
-                  </span>
-                  {graphicOpen ? (
-                    <ChevronDown className="h-3 w-3" />
-                  ) : (
-                    <ChevronRight className="h-3 w-3" />
-                  )}
-                </button>
-                {graphicOpen && (
-                  <div className="ml-3 space-y-0.5 border-l border-hairline pl-2.5">
-                    <Link
-                      href="/manga?country=JP"
-                      className="block py-1 text-[11px] text-muted hover:text-ink"
-                    >
-                      Manga
-                    </Link>
-                    <Link
-                      href="/manga?country=KR"
-                      className="block py-1 text-[11px] text-muted hover:text-ink"
-                    >
-                      Manhwa
-                    </Link>
-                    <Link
-                      href="/manga?country=CN"
-                      className="block py-1 text-[11px] text-muted hover:text-ink"
-                    >
-                      Manhua
-                    </Link>
-                  </div>
-                )}
-              </div>
-
-              {/* Movies Sub-Dropdown */}
-              <div>
-                <button
-                  type="button"
-                  onClick={() => setMoviesOpen((v) => !v)}
-                  className="flex w-full items-center justify-between px-2.5 py-1.5 text-muted hover:text-ink"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <Film className="h-3 w-3" />
-                    <span>Movies</span>
-                  </span>
-                  {moviesOpen ? (
-                    <ChevronDown className="h-3 w-3" />
-                  ) : (
-                    <ChevronRight className="h-3 w-3" />
-                  )}
-                </button>
-                {moviesOpen && (
-                  <div className="ml-3 space-y-0.5 border-l border-hairline pl-2.5">
-                    <Link
-                      href="/movies?style=2d"
-                      className="block py-1 text-[11px] text-muted hover:text-ink"
-                    >
-                      2D Movies
-                    </Link>
-                    <Link
-                      href="/movies?style=3d"
-                      className="block py-1 text-[11px] text-muted hover:text-ink"
-                    >
-                      3D Movies
-                    </Link>
-                  </div>
-                )}
-              </div>
+                  {g.label}
+                </Link>
+              ))}
             </div>
           )}
         </div>
-
-        {STATIC_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const isActive = pathname.startsWith(item.href);
-
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-2.5 border-l-2 px-3 py-2 font-medium transition-colors ${
-                isActive
-                  ? "border-accent bg-surface font-semibold text-ink"
-                  : "border-transparent text-muted hover:border-hairline hover:bg-surface hover:text-ink"
-              }`}
-            >
-              <Icon className="h-3.5 w-3.5 shrink-0" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
       </nav>
+
+      {/* Bottom Account & Supporter Strip */}
+      <div className="flex items-center justify-between gap-2 border-t border-hairline px-3 py-3 text-xs">
+        <Link
+          href="/account"
+          onClick={onClose}
+          className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-medium text-muted transition-colors hover:bg-surface hover:text-ink"
+        >
+          <UserRound className="h-3.5 w-3.5" />
+          <span>Account</span>
+        </Link>
+        <Link
+          href="/subscribe"
+          onClick={onClose}
+          className="inline-flex items-center gap-1 rounded-full bg-accent/15 px-2.5 py-1 font-mono text-[10px] font-semibold uppercase text-accent transition-colors hover:bg-accent hover:text-accent-ink"
+        >
+          <Crown className="h-3 w-3" />
+          <span>Supporter</span>
+        </Link>
+      </div>
     </aside>
   );
 }

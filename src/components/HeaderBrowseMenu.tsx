@@ -44,7 +44,7 @@ export function HeaderBrowseMenu() {
           setSubMenu(null);
         }}
         aria-expanded={open}
-        className="group inline-flex items-center gap-1.5 border border-ink/30 bg-elevated px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-ink transition-all duration-200 hover:-translate-y-0.5 hover:border-accent hover:shadow-sm active:translate-y-0"
+        className="group inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-medium uppercase tracking-wider text-muted transition-colors hover:bg-surface hover:text-ink"
       >
         <Layers className="h-3.5 w-3.5 text-accent transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110" />
         <span>Switch</span>
@@ -56,7 +56,7 @@ export function HeaderBrowseMenu() {
       </button>
 
       {open && (
-        <div className="absolute left-0 top-full z-50 mt-1 w-56 border border-hairline bg-paper py-1.5 text-xs shadow-lg">
+        <div className="animate-scale-in absolute left-0 top-full z-50 mt-2 w-56 rounded-xl border border-hairline bg-elevated/95 p-1.5 text-xs shadow-2xl backdrop-blur-xl">
           <Link
             href="/anime"
             onClick={closeAll}

@@ -28,10 +28,10 @@ export function HomeMediaTabs({
           <button
             type="button"
             onClick={() => setTab("anime")}
-            className={`border px-3 py-1.5 font-serif text-base font-semibold transition-colors ${
+            className={`rounded-full border px-4 py-1.5 font-serif text-sm font-semibold transition-all sm:text-base ${
               tab === "anime"
-                ? "border-ink bg-ink text-paper"
-                : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                ? "border-accent bg-accent text-accent-ink shadow-md shadow-accent/25"
+                : "border-hairline bg-elevated text-muted hover:border-ink/40 hover:text-ink"
             }`}
           >
             Top Anime
@@ -39,10 +39,10 @@ export function HomeMediaTabs({
           <button
             type="button"
             onClick={() => setTab("manga")}
-            className={`border px-3 py-1.5 font-serif text-base font-semibold transition-colors ${
+            className={`rounded-full border px-4 py-1.5 font-serif text-sm font-semibold transition-all sm:text-base ${
               tab === "manga"
-                ? "border-ink bg-ink text-paper"
-                : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                ? "border-accent bg-accent text-accent-ink shadow-md shadow-accent/25"
+                : "border-hairline bg-elevated text-muted hover:border-ink/40 hover:text-ink"
             }`}
           >
             Manga & Manhwa
@@ -50,10 +50,10 @@ export function HomeMediaTabs({
           <button
             type="button"
             onClick={() => setTab("movies")}
-            className={`border px-3 py-1.5 font-serif text-base font-semibold transition-colors ${
+            className={`rounded-full border px-4 py-1.5 font-serif text-sm font-semibold transition-all sm:text-base ${
               tab === "movies"
-                ? "border-ink bg-ink text-paper"
-                : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                ? "border-accent bg-accent text-accent-ink shadow-md shadow-accent/25"
+                : "border-hairline bg-elevated text-muted hover:border-ink/40 hover:text-ink"
             }`}
           >
             Movies
@@ -70,7 +70,7 @@ export function HomeMediaTabs({
       </div>
 
       {activeItems.length === 0 ? (
-        <div className="border border-hairline bg-surface p-6 text-xs text-muted">
+        <div className="rounded-xl border border-hairline bg-surface p-6 text-xs text-muted">
           No titles in this category yet. Import them from{" "}
           <Link href="/admin" className="text-accent underline">
             /admin

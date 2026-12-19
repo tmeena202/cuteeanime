@@ -188,34 +188,34 @@ export function BookmarksClient({
           <button
             type="button"
             onClick={() => setShowImport((v) => !v)}
-            className="inline-flex items-center gap-1.5 border border-hairline bg-elevated px-3 py-2 font-mono text-xs text-ink hover:border-ink"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-surface/60 px-3.5 py-2 font-mono text-xs text-ink transition-colors hover:bg-surface"
           >
             <Upload className="h-3.5 w-3.5" />
             Import MAL / JSON
           </button>
           <a
             href="/api/bookmarks/export?format=csv"
-            className="inline-flex items-center gap-1.5 border border-hairline bg-elevated px-3 py-2 font-mono text-xs text-ink hover:border-ink"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-surface/60 px-3.5 py-2 font-mono text-xs text-ink transition-colors hover:bg-surface"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
           </a>
           <a
             href="/api/bookmarks/export?format=json"
-            className="inline-flex items-center gap-1.5 border border-hairline bg-elevated px-3 py-2 font-mono text-xs text-ink hover:border-ink"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-surface/60 px-3.5 py-2 font-mono text-xs text-ink transition-colors hover:bg-surface"
           >
             <Download className="h-3.5 w-3.5" />
             Export JSON
           </a>
           <Link
             href="/lists"
-            className="border border-ink px-3 py-2 text-xs font-semibold uppercase tracking-wider text-ink hover:bg-ink hover:text-paper"
+            className="rounded-xl border border-hairline px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-ink transition-colors hover:border-ink/40"
           >
             My Lists
           </Link>
           <Link
             href="/anime"
-            className="bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover"
+            className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover"
           >
             Browse Catalog
           </Link>
@@ -226,7 +226,7 @@ export function BookmarksClient({
       {showImport && (
         <form
           onSubmit={handleImport}
-          className="mt-6 border border-ink bg-elevated p-5 space-y-3"
+          className="mt-6 space-y-3 rounded-2xl bg-surface/50 p-5"
         >
           <p className="font-serif text-lg font-semibold text-ink">
             Import from MyAnimeList XML or cuteeanime JSON
@@ -237,7 +237,7 @@ export function BookmarksClient({
             value={importText}
             onChange={(e) => setImportText(e.target.value)}
             placeholder="Paste your exported MAL XML or cuteeanime JSON here..."
-            className="w-full border border-hairline bg-paper p-3 font-mono text-xs text-ink focus:border-ink focus:outline-none"
+            className="w-full rounded-xl border border-hairline bg-paper p-3 font-mono text-xs text-ink focus:border-accent focus:outline-none"
           />
           <div className="flex items-center justify-between">
             {importStatus ? (
@@ -247,7 +247,7 @@ export function BookmarksClient({
             )}
             <button
               type="submit"
-              className="bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink hover:bg-accent-hover"
+              className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover"
             >
               Run Import
             </button>
@@ -263,10 +263,10 @@ export function BookmarksClient({
               key={m.key}
               type="button"
               onClick={() => setActiveMedium(m.key)}
-              className={`border px-3 py-1.5 font-mono text-xs uppercase tracking-wider ${
+              className={`rounded-full px-3.5 py-1.5 font-mono text-xs uppercase tracking-wider transition-colors ${
                 activeMedium === m.key
-                  ? "border-accent bg-accent text-accent-ink"
-                  : "border-hairline bg-elevated text-ink hover:border-ink"
+                  ? "bg-accent font-semibold text-accent-ink"
+                  : "bg-surface/60 text-muted hover:bg-surface hover:text-ink"
               }`}
             >
               {m.label}
@@ -274,7 +274,7 @@ export function BookmarksClient({
           ))}
         </div>
 
-        <div className="flex border border-hairline bg-elevated">
+        <div className="flex overflow-hidden rounded-xl bg-surface/60 p-0.5">
           <button
             type="button"
             onClick={() => setViewMode("cards")}

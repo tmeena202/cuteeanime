@@ -79,13 +79,16 @@ async function MangaContent({ searchParams }: MangaPageProps) {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+    <div className="mx-auto max-w-[1440px] px-4 py-10 sm:px-8">
       <div className="border-b border-hairline pb-6">
-        <h1 className="font-serif text-3xl font-semibold text-ink sm:text-4xl">
+        <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-accent">
+          Reading Index
+        </p>
+        <h1 className="mt-1 font-serif text-3xl font-bold text-ink sm:text-4xl">
           Manga, Manhwa & Manhua
         </h1>
         <p className="mt-1 text-sm text-muted">
-          {totalCount} reading titles in your database.
+          {totalCount.toLocaleString()} reading titles in your database.
         </p>
 
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
@@ -94,10 +97,10 @@ async function MangaContent({ searchParams }: MangaPageProps) {
               <Link
                 key={t.key || "all"}
                 href={t.key ? `/manga?country=${t.key}` : "/manga"}
-                className={`border px-3 py-1.5 font-mono text-xs ${
+                className={`rounded-full px-3.5 py-1.5 font-mono text-xs transition-colors ${
                   country === t.key
-                    ? "border-ink bg-ink text-paper"
-                    : "border-hairline bg-elevated text-muted hover:border-ink hover:text-ink"
+                    ? "bg-accent font-semibold text-accent-ink"
+                    : "bg-surface/60 text-muted hover:bg-surface hover:text-ink"
                 }`}
               >
                 {t.label}
@@ -112,11 +115,11 @@ async function MangaContent({ searchParams }: MangaPageProps) {
               name="q"
               defaultValue={q}
               placeholder="Search manga or manhwa..."
-              className="border border-hairline bg-elevated px-3 py-1.5 text-xs text-ink focus:border-ink focus:outline-none"
+              className="rounded-xl border border-hairline bg-elevated px-3.5 py-2 text-xs text-ink placeholder:text-muted focus:border-accent focus:outline-none"
             />
             <button
               type="submit"
-              className="bg-accent px-3 py-1.5 text-xs font-semibold uppercase text-accent-ink hover:bg-accent-hover"
+              className="rounded-xl bg-accent px-4 py-2 text-xs font-semibold uppercase tracking-wider text-accent-ink transition-colors hover:bg-accent-hover"
             >
               Search
             </button>
@@ -125,7 +128,7 @@ async function MangaContent({ searchParams }: MangaPageProps) {
       </div>
 
       {items.length === 0 ? (
-        <div className="mt-10 border border-hairline bg-surface p-8 text-center">
+        <div className="mt-10 rounded-2xl bg-surface/40 p-10 text-center">
           <p className="font-serif text-lg text-ink">No manga or manhwa imported yet.</p>
           <p className="mt-1 text-xs text-muted">
             Go to /admin, switch the AniList Importer to &ldquo;Manga / Manhwa / Manhua&rdquo;, and click Import Top 50!

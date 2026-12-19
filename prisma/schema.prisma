@@ -78,8 +78,13 @@ model User {
   ratings      Rating[]
   reviews      Review[]
   reviewVotes  ReviewVote[]
-  episodeComments EpisodeComment[]
-  submissions  Submission[]
+  episodeComments     EpisodeComment[]
+  episodeCommentVotes EpisodeCommentVote[]
+  episodeRatings      EpisodeRating[]
+  episodeReactions    EpisodeReaction[]
+  episodeMvpVotes     EpisodeMvpVote[]
+  episodeNotes        EpisodeNote[]
+  submissions         Submission[]
   customLists  CustomList[]
 }
 
@@ -161,7 +166,6 @@ model Anime {
   episodeList Episode[]
   listItems CustomListItem[]
 
-  @@index([slug])
   @@index([title])
   @@index([releaseYear])
   @@index([ratingAvg])
@@ -185,6 +189,7 @@ model AnimeGenre {
   genre Genre @relation(fields: [genreId], references: [id], onDelete: Cascade)
 
   @@id([animeId, genreId])
+  @@index([genreId])
 }
 
 model Bookmark {
@@ -209,12 +214,16 @@ model Bookmark {
 }
 
 model Rating {
-  id        String   @id @default(cuid())
-  userId    String
-  animeId   String
-  score     Float
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id         String   @id @default(cuid())
+  userId     String
+  animeId    String
+  score      Float
+  story      Float?
+  animation  Float?
+  soundtrack Float?
+  characters Float?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   anime Anime @relation(fields: [animeId], references: [id], onDelete: Cascade)
@@ -256,35 +265,120 @@ model ReviewVote {
 }
 
 model Episode {
-  id        String   @id @default(cuid())
-  animeId   String
-  number    Int
-  title     String
-  synopsis  String?
-  thumbnail String?
-  airDate   DateTime?
-  status    String   @default("AIRED")
-  createdAt DateTime @default(now())
+  id          String   @id @default(cuid())
+  animeId     String
+  number      Int
+  title       String
+  synopsis    String?
+  thumbnail   String?
+  images      Json?
+  airDate     DateTime?
+  status      String   @default("AIRED")
+  isFiller    Boolean  @default(false)
+  isRecap     Boolean  @default(false)
+  ratingAvg   Float    @default(0)
+  ratingCount Int      @default(0)
+  createdAt   DateTime @default(now())
 
-  anime    Anime            @relation(fields: [animeId], references: [id], onDelete: Cascade)
-  comments EpisodeComment[]
+  anime     Anime             @relation(fields: [animeId], references: [id], onDelete: Cascade)
+  comments  EpisodeComment[]
+  ratings   EpisodeRating[]
+  reactions EpisodeReaction[]
+  mvpVotes  EpisodeMvpVote[]
+  notes     EpisodeNote[]
 
   @@unique([animeId, number])
   @@index([animeId, number])
 }
 
 model EpisodeComment {
-  id          String   @id @default(cuid())
-  episodeId   String
-  userId      String
-  content     String
-  hasSpoilers Boolean  @default(false)
-  createdAt   DateTime @default(now())
+  id           String   @id @default(cuid())
+  episodeId    String
+  userId       String
+  parentId     String?
+  content      String
+  timestamp    String?
+  hasSpoilers  Boolean  @default(false)
+  helpfulCount Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  episode Episode              @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  user    User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parent  EpisodeComment?      @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies EpisodeComment[]     @relation("CommentReplies")
+  votes   EpisodeCommentVote[]
+
+  @@index([episodeId, createdAt])
+  @@index([parentId])
+}
+
+model EpisodeCommentVote {
+  id        String   @id @default(cuid())
+  commentId String
+  userId    String
+  createdAt DateTime @default(now())
+
+  comment EpisodeComment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  user    User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+}
+
+model EpisodeMvpVote {
+  id             String   @id @default(cuid())
+  episodeId      String
+  userId         String
+  characterName  String
+  characterImage String?
+  createdAt      DateTime @default(now())
 
   episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@index([episodeId, createdAt])
+  @@unique([userId, episodeId])
+  @@index([episodeId])
+}
+
+model EpisodeNote {
+  id        String   @id @default(cuid())
+  episodeId String
+  userId    String
+  content   String
+  updatedAt DateTime @updatedAt
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, episodeId])
+}
+
+model EpisodeRating {
+  id        String   @id @default(cuid())
+  episodeId String
+  userId    String
+  score     Float
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, episodeId])
+  @@index([episodeId])
+}
+
+model EpisodeReaction {
+  id        String   @id @default(cuid())
+  episodeId String
+  userId    String
+  emoji     String
+  createdAt DateTime @default(now())
+
+  episode Episode @relation(fields: [episodeId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, episodeId, emoji])
+  @@index([episodeId])
 }
 
 model Submission {

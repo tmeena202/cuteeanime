@@ -7,6 +7,7 @@ const nextConfig: NextConfig = {
     turbopackPluginRuntimeStrategy: "workerThreads",
   },
   images: {
+    unoptimized: true,
     qualities: [75, 90],
     remotePatterns: [
       { protocol: "https", hostname: "**" },

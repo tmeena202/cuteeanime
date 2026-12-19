@@ -71,7 +71,7 @@ export function AnimeRatingMatrix({
   return (
     <section
       aria-labelledby="community-rating-heading"
-      className="flex flex-col gap-6 rounded-lg bg-surface p-4 sm:flex-row sm:items-center sm:gap-10 sm:p-6"
+      className="flex flex-col gap-6 rounded-2xl border border-hairline bg-elevated p-5 sm:flex-row sm:items-center sm:gap-10 sm:p-6"
     >
       <div className="flex shrink-0 items-center gap-4 sm:flex-col sm:items-start sm:gap-2">
         <h2 id="community-rating-heading" className="sr-only">
